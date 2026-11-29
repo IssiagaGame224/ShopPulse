@@ -13,9 +13,9 @@ E2E + A11y), en matrice sur les deux images :
 
 1. **Build de l'image sans push** (`docker/build-push-action`, `load: true`,
    bénéficie du cache BuildKit GHA déjà utilisé par la CD, docs/30) ;
-2. **Trivy** (`aquasecurity/trivy-action`) analyse l'image locale :
-   `severity: HIGH,CRITICAL` + `exit-code: 1` — une CVE high ou critical
-   **casse le job**, le tableau complet reste dans les journaux.
+2. **Trivy en direct via son image Docker épinglée** (`aquasec/trivy:0.76.2`,
+   socket du démon monté) : `--severity HIGH,CRITICAL --exit-code 1` — une CVE
+   high ou critical **casse le job**, le tableau complet reste dans les journaux.
 
 Deux décisions documentées :
 
@@ -27,10 +27,11 @@ Deux décisions documentées :
 - **Pas de SARIF** vers l'onglet *Code scanning* : ça exige GitHub Advanced
   Security (payant sur dépôt privé). Le tableau journal reste la sortie.
 
-> **Piège** : épingler la version de `trivy-action` (`v0.30.0` ici, préfixe `v`
-> obligatoire — sans lui, « unable to resolve action ») —
-> les CVE sortent chaque jour ; une action qui bouge avec `master` peut faire
-> passer une PR d'un jour à l'autre sans aucun changement du dépôt.
+> **Piège** : ne pas passer par `aquasecurity/trivy-action` — la v0.30.0
+> référence en interne `aquasecurity/setup-trivy@v0.2.2`, dont le tag n'existe
+> plus (« unable to resolve action » au *Set up job*). L'image Docker épinglée
+> supprime cette dépendance cachée ; scanner l'image soi-même = commande
+> identique à celle vérifiée localement.
 
 ## Vérification
 
@@ -51,8 +52,8 @@ Deux décisions documentées :
   `latest` — la traçabilité commit → image → rapport est exacte.
 
 **Limites** (volontaires) : pas d'analyse des dépendances de l'image
-(`--scanners vuln` par défaut de l'action = déjà le cas ; les secrets et les
-mauvaises configurations ne sont pas scannés) ; la base Trivy est téléchargée
-à chaque run (~1 min) — un cache runner ou un miroir la rendrait plus rapide ;
-la CD (docs/30) ne rescanne pas l'image publiée : c'est le même commit que la
-CI vient de valider, un rescan ne découvrirait rien de nouveau.
+(`--scanners vuln` par défaut ; les secrets et les mauvaises configurations ne
+sont pas scannés) ; la base Trivy est téléchargée à chaque run (~1 min) — un
+cache runner ou un miroir la rendrait plus rapide ; la CD (docs/30) ne rescanne
+pas l'image publiée : c'est le même commit que la CI vient de valider, un
+rescan ne découvrirait rien de nouveau.

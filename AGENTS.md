@@ -101,9 +101,10 @@ fraîcheur des sauvegardes via le collecteur textfile de node-exporter — backu
 3 règles — `LowStockProducts`, `BackupTooOld` (> 26 h), `BackupNeverSucceeded`
 (`absent()`, critical) ; 10e service `node-exporter` ; chaîne prouvée par 3
 déclenchements réels dans Mailpit + 1 RESOLVED — `docs/34`), **scan
-d'images Docker** (3e job CI : build sans push des images api/web + Trivy —
-CVE HIGH/CRITICAL = échec, action épinglée ; complète l'audit NuGet par celui
-du système des images — `docs/35`).
+d'images Docker** (3e job CI : build sans push des images api/web + Trivy via
+son image Docker épinglée — CVE HIGH/CRITICAL = échec ; piège : trivy-action
+référence un tag setup-trivy disparu, on lance le scanner en direct ; complète
+l'audit NuGet par celui du système des images — `docs/35`).
 
 Évolutions possibles (non faites) :
 backend de traces persistant, sauvegarde externalisée (règle

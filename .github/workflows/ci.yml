@@ -114,11 +114,12 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service }}
 
       - name: Trivy — CVE HIGH/CRITICAL = échec
-        uses: aquasecurity/trivy-action@v0.30.0
-        with:
-          image-ref: shoppulse-${{ matrix.service }}:scan
-          severity: HIGH,CRITICAL
-          exit-code: "1"
-          # Limite : le rapport complet reste visible dans les journaux du job ;
-          # pas de SARIF vers l'onglet Code scanning (nécessite GHAS).
-          format: table
+        # En direct via l'image Docker (épinglée), pas via trivy-action : la
+        # v0.30.0 de l'action référence en interne aquasecurity/setup-trivy@v0.2.2,
+        # dont le tag n'existe plus (« unable to resolve action »). La commande est
+        # identique à celle vérifiée localement (docs/35).
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.76.2 image \
+            --severity HIGH,CRITICAL --exit-code 1 --format table \
+            shoppulse-${{ matrix.service }}:scan
