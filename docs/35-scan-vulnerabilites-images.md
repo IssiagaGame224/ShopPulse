@@ -27,7 +27,8 @@ Deux décisions documentées :
 - **Pas de SARIF** vers l'onglet *Code scanning* : ça exige GitHub Advanced
   Security (payant sur dépôt privé). Le tableau journal reste la sortie.
 
-> **Piège** : épingler la version de `trivy-action` (0.30.0 ici) —
+> **Piège** : épingler la version de `trivy-action` (`v0.30.0` ici, préfixe `v`
+> obligatoire — sans lui, « unable to resolve action ») —
 > les CVE sortent chaque jour ; une action qui bouge avec `master` peut faire
 > passer une PR d'un jour à l'autre sans aucun changement du dépôt.
 

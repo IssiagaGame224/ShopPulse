@@ -114,7 +114,7 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service }}
 
       - name: Trivy — CVE HIGH/CRITICAL = échec
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.30.0
         with:
           image-ref: shoppulse-${{ matrix.service }}:scan
           severity: HIGH,CRITICAL
