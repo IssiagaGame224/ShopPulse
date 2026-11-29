@@ -118,12 +118,22 @@ consommation — un code sous le seuil ne brûle jamais d'utilisation) et les
 aperçus panier/tunnel (re-vérifiés localement quand les quantités changent) ;
 migration `AddPromoMinimumSubtotal`, champ admin « Seuil min. » i18n ×3, 2 clés
 resx ; piège : « perte de données » du scaffolding = faux positif (UpdateData
-redondants retirés) — `docs/37`).
+redondants retirés) — `docs/37`), **sauvegarde externalisée 3-2-1** (copie de
+chaque archive vérifiée vers un stockage objet S3-compatible — SeaweedFS en un
+conteneur, car les images MinIO sur Docker Hub sont devenues privées et quay.io
+refuse l'anonyme ; `backup.sh` installe `mc` via apk (binaire `mcli` en
+Alpine — lien symbolique), crée le bucket de façon idempotente, échoue non
+fatal ;
+métrique d'upload en fichier séparé — son âge signale la panne ; règle
+`BackupUploadTooOld` ; restauration depuis la copie externe prouvée par
+comptages (203 produits / 274 commandes) ; piège : `-s3.port` requis, sinon
+SeaweedFS écoute 8333 — `docs/38`).
 
 Évolutions possibles (non faites) :
-backend de traces persistant, sauvegarde externalisée (règle
-3-2-1), i18n des pages publiques catalogue/panier, cumul
-de codes promo, déploiement automatique vers un serveur.
+backend de traces persistant, i18n des pages publiques
+catalogue/panier, cumul de codes promo, déploiement automatique vers un
+serveur, copie externe sur un hôte réellement distant (changer
+`MC_HOST_backup`).
 
 ## 2. Structure du dépôt
 
@@ -174,7 +184,7 @@ tests/
                                  # Screenshots (à lancer via --filter Screenshots)
   ShopPulse.A11y/                # axe-core WCAG 2.2 AA : 6 chemins couvrant
                                  # fr/en/ar (RTL inclus)
-docs/                    # Chapitres 00 à 37 (un par étape), adr/, manuscrit/, images/
+docs/                    # Chapitres 00 à 38 (un par étape), adr/, manuscrit/, images/
 Livre/                   # Chapitres illustrés du livre + PDF final
 docker/keycloak/         # realm-shoppulse.json importé au démarrage
 docker/postgres/         # backup.sh (sauvegardes périodiques, service « backup »)
@@ -182,7 +192,7 @@ docker/prometheus/       # prometheus.yml + alert.rules.yml (alerting, docs/26 e
 docker/alertmanager/     # alertmanager.yml (notification email via Mailpit)
 scripts/dev.ps1          # Démarrage dev Windows (conteneurs + build Release + 2 fenêtres)
 docker-compose.yml       # Pile complète : db, backup, keycloak, mailpit, api, web,
-                         # jaeger (traces), prometheus, alertmanager, node-exporter (10 services)
+                         # jaeger (traces), prometheus, alertmanager, node-exporter, s3 (11 services)
 Skills.md                # Inventaire des compétences pratiquées (référence
                          # réutilisable pour de futurs projets)
 ```
@@ -216,8 +226,8 @@ Skills.md                # Inventaire des compétences pratiquées (référence
   `/health/live` (processus) vs `/health` (JSON détaillé des dépendances),
   métriques OpenTelemetry → Prometheus sur `/metrics`, traces distribuées
   OTLP → Jaeger (UI 16686), alerting Prometheus → Alertmanager → email Mailpit.
-- **Conteneurs** : `docker-compose.yml` = 10 services (db, backup, keycloak,
-  mailpit, api, web, jaeger, prometheus, alertmanager, node-exporter) avec DNS
+- **Conteneurs** : `docker-compose.yml` = 11 services (db, backup, keycloak,
+  mailpit, api, web, jaeger, prometheus, alertmanager, node-exporter, s3) avec DNS
   split-horizon
   autour de Keycloak (`--hostname-backchannel-dynamic`) et volume Data
   Protection pour le Web.
