@@ -198,10 +198,14 @@ builder.Services.AddOutputCache(o =>
 {
        // Clés de cache : la réponse varie selon la query string ET la langue (module 8),
        // avec un tag pour l'invalidation à la demande (règle d'or : toute promesse d'invalidation).
+       // Piège (docs/39) : la locale vit dans le PRÉFIXE de route (/fr, /en, /ar → PathBase),
+       // pas dans Accept-Language — une page catalogue localisée servait la langue de la
+       // première requête à tous les préfixes. Le PathBase entre donc dans les clés.
        o.AddPolicy("catalog", b => b
               .Expire(TimeSpan.FromMinutes(2))
               .SetVaryByQuery("category", "page", "q")
               .SetVaryByHeader("Accept-Language")
+              .SetVaryByValue(http => http.Request.PathBase.Value ?? "")
               .Tag("catalog"));
 });
 

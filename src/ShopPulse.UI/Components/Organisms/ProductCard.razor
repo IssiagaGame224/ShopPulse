@@ -1,5 +1,9 @@
 @* Présentation pure : aucun service injecté, aucune donnée chargée.
    Le parent fournit tout et récupère les actions via ChildContent / événements. *@
+@using Microsoft.Extensions.Localization
+@using ShopPulse.UI.Resources
+@inject IStringLocalizer<SharedResource> L
+
 <article class="card">
        @if (PromoPercent is { } percent)
        {
@@ -16,15 +20,15 @@
        {
               <p class="card-rating">
                      <span class="stars" aria-hidden="true">@Stars</span>
-                     <span class="visually-hidden">Note moyenne : @AverageRating.ToString("0.0") sur 5,</span>
+                     <span class="visually-hidden">@L["AvgRatingHidden", AverageRating.ToString("0.0")]</span>
                      @AverageRating.ToString("0.0") (@ReviewCount)
               </p>
        }
        <p class="price">
               @if (OldPrice is { } old && old > Price)
               {
-                     <span class="visually-hidden">Prix promo : </span>@Price.ToString("C")
-                     <s class="old-price"><span class="visually-hidden">Ancien prix : </span>@old.ToString("C")</s>
+                     <span class="visually-hidden">@L["PricePromo"]</span>@Price.ToString("C")
+                     <s class="old-price"><span class="visually-hidden">@L["PriceOld"]</span>@old.ToString("C")</s>
               }
               else
               {
@@ -32,7 +36,7 @@
               }
        </p>
        <p class="@(InStock ? "stock-ok" : "out")">
-              @(InStock ? $"{Stock} en stock" : "Rupture")
+              @(InStock ? L["StockIn", Stock] : L["StockOut"])
        </p>
        @ChildContent
 </article>

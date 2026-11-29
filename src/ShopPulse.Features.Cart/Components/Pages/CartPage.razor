@@ -30,28 +30,28 @@ else
                                    <img src="@product.ImageUrl" alt="" width="64" height="64" loading="lazy" decoding="async" />
                             }
                             <div class="cart-line-info">
-                                   <a href="/product/@line.ProductId">@(product?.Name ?? $"Produit {line.ProductId}")</a>
+                                   <a href="/product/@line.ProductId">@(product?.Name ?? L["ProductFallback", line.ProductId])</a>
                                    @if (product is not null)
                                    {
-                                          <span class="unit-price">@product.Price.ToString("C") l'unité</span>
+                                          <span class="unit-price">@product.Price.ToString("C") @L["UnitPriceSuffix"]</span>
                                    }
                             </div>
                             <div class="qty-stepper">
                                    <button @onclick="() => Cart.SetQuantity(line.ProductId, line.Quantity - 1)"
-                                                 aria-label="Réduire la quantité">−</button>
+                                                 aria-label="@L["DecreaseQty"]">−</button>
                                    <span aria-live="polite">@line.Quantity</span>
                                    <button @onclick="() => Cart.SetQuantity(line.ProductId, line.Quantity + 1)"
-                                                 aria-label="Augmenter la quantité">+</button>
+                                                 aria-label="@L["IncreaseQty"]">+</button>
                             </div>
                             <span class="line-total">
                                    @((product is null ? 0 : product.Price * line.Quantity).ToString("C"))
                             </span>
-                            <button class="sp-btn sp-btn--danger" @onclick="() => Cart.Remove(line.ProductId)">Retirer</button>
+                            <button class="sp-btn sp-btn--danger" @onclick="() => Cart.Remove(line.ProductId)">@L["RemoveAction"]</button>
                      </li>
               }
        </ul>
 
-       <aside class="cart-summary" aria-label="Récapitulatif du panier">
+       <aside class="cart-summary" aria-label="@L["CartSummaryLabel"]">
               @{ var subtotal = Cart.State.Total(_catalog);
                  // L'éligibilité au seuil minimum est re-vérifiée localement : si les
                  // quantités ont chuté sous le seuil, la remise disparaît (docs/37).
@@ -62,33 +62,31 @@ else
               @if (shipping > 0)
               {
                      <p class="free-shipping-hint">
-                            Plus que <strong>@((_store.ShippingFreeAbove - (subtotal - discount)).ToString("0.00")) @_store.Currency</strong>
-                            pour la livraison offerte !
+                            @L["FreeShippingHint", (_store.ShippingFreeAbove - (subtotal - discount)).ToString("0.00"), _store.Currency]
                      </p>
               }
               <div class="promo-row">
                      @if (Cart.State.PromoCode is { } applied)
                      {
                             <p class="promo-applied">
-                                   Code <strong>@applied</strong> appliqué
-                                   <button type="button" @onclick="RemovePromo">Retirer</button>
+                                   @L["PromoApplied", applied]
+                                   <button type="button" @onclick="RemovePromo">@L["RemoveAction"]</button>
                             </p>
                             @if (_promo is { } p && !p.IsEligibleFor(subtotal))
                             {
                                    <p class="promo-error">
-                                          Ce code est valable dès <strong>@(p.MinimumSubtotal!.Value.ToString("0.00")) €</strong>
-                                          d'achat — la remise s'appliquera quand le sous-total atteindra ce seuil.
+                                          @L["PromoBelowMinimum", p.MinimumSubtotal!.Value.ToString("0.00")]
                                    </p>
                             }
                      }
                      else
                      {
-                            <label for="promo-code">Code promo</label>
+                            <label for="promo-code">@L["PromoFieldLabel"]</label>
                             <div class="promo-input">
                                    <input id="promo-code" @bind="_promoInput" maxlength="32"
-                                          placeholder="Ex. BIENVENUE10" />
+                                          placeholder="@L["PromoPlaceholder"]" />
                                    <button type="button" @onclick="ApplyPromoAsync" disabled="@_checkingPromo">
-                                          @(_checkingPromo ? "…" : "Appliquer")
+                                          @(_checkingPromo ? "…" : L["ApplyAction"])
                                    </button>
                             </div>
                             @if (_promoError is not null)
@@ -99,32 +97,32 @@ else
               </div>
               <dl>
                      <div>
-                            <dt>Sous-total</dt>
+                            <dt>@L["Subtotal"]</dt>
                             <dd>@subtotal.ToString("C")</dd>
                      </div>
                      @if (discount > 0)
                      {
                             <div class="discount">
-                                   <dt>Remise (@Cart.State.PromoCode)</dt>
+                                   <dt>@L["DiscountWithCode", Cart.State.PromoCode!]</dt>
                                    <dd>−@discount.ToString("C")</dd>
                             </div>
                      }
                      <div>
-                            <dt>Livraison</dt>
-                            <dd>@(shipping > 0 ? shipping.ToString("C") : "Offerte")</dd>
+                            <dt>@L["Shipping"]</dt>
+                            <dd>@(shipping > 0 ? shipping.ToString("C") : L["ShippingFree"])</dd>
                      </div>
                      <div class="total">
-                            <dt>Total</dt>
+                            <dt>@L["TotalLabel"]</dt>
                             <dd>@total.ToString("C")</dd>
                      </div>
                      <div>
-                            <dt>dont TVA @((_store.VatRate * 100).ToString("0")) %</dt>
+                            <dt>@L["VatIncluded", (_store.VatRate * 100).ToString("0")]</dt>
                             <dd>@_store.VatIncludedIn(total).ToString("C")</dd>
                      </div>
               </dl>
               <p>
-                     <a class="sp-btn sp-btn--primary" href="checkout">Passer commande</a>
-                     <button @onclick="Cart.Clear">Vider le panier</button>
+                     <a class="sp-btn sp-btn--primary" href="checkout">@L["CheckoutAction"]</a>
+                     <button @onclick="Cart.Clear">@L["ClearCart"]</button>
               </p>
        </aside>
 }
@@ -177,7 +175,7 @@ else
                      {
                             // Le message du serveur distingue « sous le seuil » des autres
                             // refus — l'utilisateur sait quoi faire (docs/37).
-                            _promoError = error ?? "Code promo invalide, expiré ou épuisé.";
+                            _promoError = error ?? L["PromoInvalid"];
                             return;
                      }
                      _promo = preview;

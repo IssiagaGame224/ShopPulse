@@ -287,4 +287,69 @@
   <data name="NoPromo" xml:space="preserve">
     <value>Aucun code promo.</value>
   </data>
+  <!-- Pages publiques catalogue/panier (docs/39) -->
+  <data name="SearchLabel" xml:space="preserve"><value>Recherche</value></data>
+  <data name="CategoryLabel" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="SortLabel" xml:space="preserve"><value>Trier par</value></data>
+  <data name="SortRelevance" xml:space="preserve"><value>Pertinence</value></data>
+  <data name="SortPriceAsc" xml:space="preserve"><value>Prix croissant</value></data>
+  <data name="SortPriceDesc" xml:space="preserve"><value>Prix décroissant</value></data>
+  <data name="SortNewest" xml:space="preserve"><value>Nouveautés</value></data>
+  <data name="SortPromoFirst" xml:space="preserve"><value>Promotions d'abord</value></data>
+  <data name="FilterAction" xml:space="preserve"><value>Filtrer</value></data>
+  <data name="CatalogResults" xml:space="preserve"><value>{0} produit(s) — page {1} / {2}</value></data>
+  <data name="ViewAction" xml:space="preserve"><value>Voir</value></data>
+  <data name="ProductGeneric" xml:space="preserve"><value>Produit</value></data>
+  <data name="ProductMissingTitle" xml:space="preserve"><value>Produit introuvable</value></data>
+  <data name="ProductMissingHint" xml:space="preserve"><value>Ce produit n'existe pas ou n'est plus disponible.</value></data>
+  <data name="BackToCatalog" xml:space="preserve"><value>Retour au catalogue</value></data>
+  <data name="BreadcrumbLabel" xml:space="preserve"><value>Fil d'Ariane</value></data>
+  <data name="HomeLink" xml:space="preserve"><value>Accueil</value></data>
+  <data name="ProductSku" xml:space="preserve"><value>Référence : {0}</value></data>
+  <data name="PricePromo" xml:space="preserve"><value>Prix promo : </value></data>
+  <data name="PriceOld" xml:space="preserve"><value>Ancien prix : </value></data>
+  <data name="SpecsTitle" xml:space="preserve"><value>Caractéristiques</value></data>
+  <data name="RelatedTitle" xml:space="preserve"><value>Dans la même catégorie</value></data>
+  <data name="LoadingProduct" xml:space="preserve"><value>Chargement du produit...</value></data>
+  <data name="ProductFallback" xml:space="preserve"><value>Produit {0}</value></data>
+  <data name="UnitPriceSuffix" xml:space="preserve"><value>l'unité</value></data>
+  <data name="DecreaseQty" xml:space="preserve"><value>Réduire la quantité</value></data>
+  <data name="IncreaseQty" xml:space="preserve"><value>Augmenter la quantité</value></data>
+  <data name="RemoveAction" xml:space="preserve"><value>Retirer</value></data>
+  <data name="CartSummaryLabel" xml:space="preserve"><value>Récapitulatif du panier</value></data>
+  <data name="FreeShippingHint" xml:space="preserve"><value>Plus que {0} {1} pour la livraison offerte !</value></data>
+  <data name="PromoApplied" xml:space="preserve"><value>Code {0} appliqué</value></data>
+  <data name="PromoBelowMinimum" xml:space="preserve"><value>Ce code est valable dès {0} € d'achat — la remise s'appliquera quand le sous-total atteindra ce seuil.</value></data>
+  <data name="PromoPlaceholder" xml:space="preserve"><value>Ex. BIENVENUE10</value></data>
+  <data name="ApplyAction" xml:space="preserve"><value>Appliquer</value></data>
+  <data name="PromoInvalid" xml:space="preserve"><value>Code promo invalide, expiré ou épuisé.</value></data>
+  <data name="DiscountWithCode" xml:space="preserve"><value>Remise ({0})</value></data>
+  <data name="CheckoutAction" xml:space="preserve"><value>Passer commande</value></data>
+  <data name="ClearCart" xml:space="preserve"><value>Vider le panier</value></data>
+  <data name="ReviewsTitle" xml:space="preserve"><value>Avis clients</value></data>
+  <data name="ReviewsEmpty" xml:space="preserve"><value>Aucun avis pour le moment — soyez le premier à donner votre avis.</value></data>
+  <data name="ReviewsCount.one" xml:space="preserve"><value>{0} avis</value></data>
+  <data name="ReviewsCount.other" xml:space="preserve"><value>{0} avis</value></data>
+  <data name="YourReviewNew" xml:space="preserve"><value>Votre avis</value></data>
+  <data name="YourReviewEdit" xml:space="preserve"><value>Modifier votre avis</value></data>
+  <data name="RatingGroupLabel" xml:space="preserve"><value>Note sur 5</value></data>
+  <data name="StarSingular" xml:space="preserve"><value>{0} étoile sur 5</value></data>
+  <data name="StarPlural" xml:space="preserve"><value>{0} étoiles sur 5</value></data>
+  <data name="CommentLabel" xml:space="preserve"><value>Votre commentaire</value></data>
+  <data name="CommentPlaceholder" xml:space="preserve"><value>Qu'avez-vous pensé de ce produit ?</value></data>
+  <data name="CommentRequired" xml:space="preserve"><value>Le commentaire est obligatoire.</value></data>
+  <data name="PublishReview" xml:space="preserve"><value>Publier mon avis</value></data>
+  <data name="Publishing" xml:space="preserve"><value>Envoi…</value></data>
+  <data name="ReviewLoginLink" xml:space="preserve"><value>Connectez-vous</value></data>
+  <data name="ReviewLoginRest" xml:space="preserve"><value>pour laisser un avis.</value></data>
+  <data name="YourReviewBadge" xml:space="preserve"><value>(votre avis)</value></data>
+  <data name="ReviewPublished" xml:space="preserve"><value>Votre avis a été publié.</value></data>
+  <data name="SessionExpired" xml:space="preserve"><value>Votre session a expiré — reconnectez-vous.</value></data>
+  <data name="ReviewsLoading" xml:space="preserve"><value>Chargement des avis…</value></data>
+  <data name="ReviewsPageOf" xml:space="preserve"><value>Avis : page {0} sur {1}.</value></data>
+  <data name="AvgRatingHidden" xml:space="preserve"><value>Note moyenne : {0} sur 5,</value></data>
+  <data name="StockIn" xml:space="preserve"><value>{0} en stock</value></data>
+  <data name="StockOut" xml:space="preserve"><value>Rupture</value></data>
+  <data name="PromoFieldLabel" xml:space="preserve"><value>Code promo</value></data>
+  <data name="RatingValueLabel" xml:space="preserve"><value>Note : {0} sur 5</value></data>
 </root>

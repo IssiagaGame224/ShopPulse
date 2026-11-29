@@ -31,7 +31,11 @@ public class A11yTests : IAsyncLifetime
        [InlineData("/fr/product/1")]
        [InlineData("/fr/cart")]
        [InlineData("/en/catalog")]
-       [InlineData("/ar/catalog")]      // RTL : le miroir de la mise en page est aussi testé
+       [InlineData("/en/product/1")]    // i18n catalogue (docs/39) : fiche ET panier hors /fr
+       [InlineData("/en/cart")]
+       [InlineData("/ar/catalog")]
+       [InlineData("/ar/product/1")]    // RTL : le miroir de la mise en page est aussi testé
+       [InlineData("/ar/cart")]
        public async Task Page_has_no_wcag_violations(string path)
        {
               var page = await _browser.NewPageAsync();

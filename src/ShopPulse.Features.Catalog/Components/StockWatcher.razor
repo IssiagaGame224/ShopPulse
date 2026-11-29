@@ -1,10 +1,13 @@
 @* Îlot interactif : affiche le stock en temps réel via StockFeed (hub SignalR de l'API).
    Remplace l'affichage statique : une modification côté API se reflète sans rechargement. *@
 @implements IAsyncDisposable
+@using Microsoft.Extensions.Localization
+@using ShopPulse.UI.Resources
 @inject IStockFeed Feed
+@inject IStringLocalizer<SharedResource> L
 
 <p class="@(_stock == 0 ? "out" : "")" aria-live="polite">
-       @(_stock == 0 ? "Rupture" : $"{_stock} en stock")
+       @(_stock == 0 ? L["StockOut"] : L["StockIn", _stock])
 </p>
 
 @code {
