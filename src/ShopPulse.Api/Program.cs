@@ -8,6 +8,7 @@ using OpenTelemetry.Trace;
 using Serilog;
 using ShopPulse.Api;
 using ShopPulse.Api.Hubs;
+using ShopPulse.Api.Metrics;
 using ShopPulse.Contracts;
 using ShopPulse.Domain;
 using ShopPulse.Infrastructure;
@@ -47,6 +48,7 @@ builder.Services.AddOpenTelemetry()
        .WithMetrics(m => m
               .AddAspNetCoreInstrumentation()
               .AddHttpClientInstrumentation()
+              .AddMeter("ShopPulse.Api.Metrics")   // jauges métier (docs/34 : stock bas)
               .AddPrometheusExporter())
        .WithTracing(t =>
        {
@@ -56,6 +58,8 @@ builder.Services.AddOpenTelemetry()
               if (builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"] is not null)
                      t.AddOtlpExporter();     // lit OTEL_EXPORTER_OTLP_ENDPOINT (gRPC, 4317)
        });
+
+builder.Services.AddSingleton<StockMetrics>();
 
 // Persistance : PostgreSQL via EF Core (phase « vraie boutique », remplace l'in-memory).
 // Chaîne de connexion : appsettings.Development.json en local, ConnectionStrings__ShopPulse
@@ -154,6 +158,10 @@ builder.Services.AddRateLimiter(o =>
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Jauges métier (docs/34) : instanciation forcée — un singleton non résolu ne
+// créerait jamais l'instrument et la jauge serait absente de /metrics.
+app.Services.GetRequiredService<StockMetrics>();
 
 // Migrations appliquées au démarrage (idempotent) : crée le schéma et le seed au premier
 // lancement, y compris dans les conteneurs. Acceptable pour une instance unique ; en

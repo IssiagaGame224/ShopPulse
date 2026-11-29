@@ -21,6 +21,13 @@ scrape_configs:
     static_configs:
       - targets: ["web:8080"]
 
+  # Sauvegarde PostgreSQL (docs/34) : node-exporter en collecteur « textfile »
+  # uniquement — la métrique shoppulse_backup_last_success_epoch_seconds est écrite
+  # par le service backup après chaque archive vérifiée.
+  - job_name: "shoppulse-backup"
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
   - job_name: "prometheus"
     static_configs:
       - targets: ["localhost:9090"]

@@ -12,11 +12,16 @@
 #   BACKUP_DIR        répertoire de sortie            (défaut : /backups)
 #   BACKUP_RETENTION  nombre de sauvegardes conservées (défaut : 7)
 #   BACKUP_INTERVAL   secondes entre deux sauvegardes  (défaut : 86400 = 24 h)
+#   BACKUP_TEXTFILE_DIR  répertoire « textfile » d'un node-exporter (docs/34) :
+#                        y est écrite la métrique shoppulse_backup_last_success_epoch_seconds
+#                        après chaque sauvegarde vérifiée ; Prometheus alerte
+#                        (BackupTooOld) si elle n'est pas rafraîchie. Vide = désactivé.
 set -eu
 
 BACKUP_DIR="${BACKUP_DIR:-/backups}"
 BACKUP_RETENTION="${BACKUP_RETENTION:-7}"
 BACKUP_INTERVAL="${BACKUP_INTERVAL:-86400}"
+BACKUP_TEXTFILE_DIR="${BACKUP_TEXTFILE_DIR:-}"
 
 dump_once() {
     ts="$(date +%Y%m%d-%H%M%S)"
@@ -33,8 +38,25 @@ dump_once() {
     # maintenant, pas le jour de la restauration.
     pg_restore --list "$final" > /dev/null
 
+    publie_textfile_metric
     echo "[backup] $(date '+%Y-%m-%d %H:%M:%S') $final ($(du -h "$final" | cut -f1))"
     apply_retention
+}
+
+# Horodatage de la dernière sauvegarde RÉUSSIE (dump + vérification pg_restore),
+# relu par node-exporter et scrapé par Prometheus (règle BackupTooOld, docs/34).
+# Écriture atomique tmp+mv : node-exporter ignore un fichier en cours d'écriture.
+publie_textfile_metric() {
+    [ -n "$BACKUP_TEXTFILE_DIR" ] || return 0
+    mkdir -p "$BACKUP_TEXTFILE_DIR"
+    prom="$BACKUP_TEXTFILE_DIR/shoppulse_backup.prom"
+    tmp="$prom.tmp"
+    {
+        echo "# HELP shoppulse_backup_last_success_epoch_seconds Horodatage epoch de la dernière sauvegarde PostgreSQL vérifiée."
+        echo "# TYPE shoppulse_backup_last_success_epoch_seconds gauge"
+        echo "shoppulse_backup_last_success_epoch_seconds $(date +%s)"
+    } > "$tmp"
+    mv "$tmp" "$prom"
 }
 
 apply_retention() {

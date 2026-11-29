@@ -16,12 +16,12 @@ Le répertoire est à la fois :
 
 - **un espace d'apprentissage** : le projet était le fil rouge du cours
   « Frontend Engineering avec .NET 10 et Blazor Server — 8 domaines, 160
-  concepts » (`ShopPulse_Cours_261117_141854.pdf`, 100 pages, extractible par
+  concepts » (`ShopPulse_Cours_261117_141854.pdf`, ~100 pages, extractible par
   `pdftotext` ; `frontend_engineering_160_concepts.md` liste les concepts) ;
 - **une matière première pour un livre** : chaque étape terminée et vérifiée a
-  donné un chapitre dans `docs/`, puis un manuscrit complet dans
-  `docs/manuscrit/` (chapitres 01 à 10 + conclusion) et `Livre/` (versions
-  illustrées par chapitre + PDF final).
+  donné un chapitre dans `docs/` (00 à 33), puis un manuscrit complet dans
+  `docs/manuscrit/` (chapitres 01 à 10 + conclusion + à-propos) et `Livre/`
+  (versions illustrées par chapitre + PDF final).
 
 **État d'avancement : projet terminé.** Les 8 modules du cours (160 concepts),
 le bonus déploiement Docker, puis la transformation en vraie boutique en 6
@@ -53,52 +53,59 @@ comptages — `docs/23`), **CSP `style-src 'self'`** (plus d'`unsafe-inline` —
 aucun style inline dans l'app ; 2 tests E2E CSP permanents ; cookie `sp_locale`
 enfin implémenté : les URL sans préfixe recevaient la culture de l'OS — clés
 brutes en conteneur ; course panier/`CartSync` corrigée dans le tunnel ;
-E2E 7/7, axe 5/5 — `docs/24`), **traces distribuées OTel → Jaeger** (spans
+E2E verts — `docs/24`), **traces distribuées OTel → Jaeger** (spans
 ASP.NET Core + HttpClient + `AddSource("Npgsql")`, export OTLP conditionné par
 `OTEL_EXPORTER_OTLP_ENDPOINT`, `ConfigureResource(AddService)` sinon
 `unknown_service:dotnet` ; service `jaeger` dans compose, UI 16686, API de
-requête `/api/v3/traces` ; trace Web→API→SQL vérifiée — `docs/25`), **alerting
-Prometheus + Alertmanager** (scrape de `/metrics`, 3 règles — `ServiceDown`,
-`HighHttp5xxRate`, `SlowRequestsP95` — notification email via Mailpit, chaîne
-prouvée par arrêt réel du conteneur web : `[FIRING]` reçu dans Mailpit ;
-configs dans `docker/prometheus/` et `docker/alertmanager/` — `docs/26`),
-**CI GitHub Actions** (2 jobs requis sur chaque PR : build + tests rapides,
-E2E + A11y sur pile compose ; health check NpgSql résolu paresseusement —
-`docs/27`), **avis clients** (table `reviews` : unicité `(ProductId, UserId)`
-et `CHECK` 1–5 en base, upsert par client, auteur = `preferred_username` du
-jeton, agrégat GROUP BY sans N+1 sur `Product.AverageRating/ReviewCount`,
-îlot `ProductReviewsSection` sur la fiche, étoiles `ProductCard`, modération
-`/admin/reviews` trilingue, E2E en collection séquentielle — `docs/28`),
+requête `/api/v3/traces` ; trace Web→API→SQL vérifiée — `docs/25`),
+**alerting Prometheus + Alertmanager** (scrape de `/metrics`, 3 règles —
+`ServiceDown`, `HighHttp5xxRate`, `SlowRequestsP95` — notification email via
+Mailpit, chaîne prouvée par arrêt réel du conteneur web : `[FIRING]` reçu dans
+Mailpit ; configs dans `docker/prometheus/` et `docker/alertmanager/` —
+`docs/26`), **CI GitHub Actions** (2 jobs requis sur chaque PR : build + tests
+rapides, E2E + A11y sur pile compose ; health check NpgSql résolu
+paresseusement — `docs/27`), **avis clients** (table `reviews` : unicité
+`(ProductId, UserId)` et `CHECK` 1–5 en base, upsert par client, auteur =
+`preferred_username` du jeton, agrégat GROUP BY sans N+1 sur
+`Product.AverageRating/ReviewCount`, îlot `ProductReviewsSection` sur la fiche,
+étoiles `ProductCard`, modération `/admin/reviews` trilingue — `docs/28`),
 **codes promo** (table `promo_codes` seedée `BIENVENUE10`/`FIXE5`, formule
-unique `PromoDiscount.Compute` partagée panier/validation/commande,
-consommation atomique en transaction — UPDATE conditionnel comme le stock,
-aperçu `/api/promo-codes/validate` sans consommation, instantanés
-`PromoCode`/`Discount` sur la commande, livraison offerte sur sous-total
-remisé, panier via `CartState.PromoCode`/`ICartGateway.PromoCode`, admin
-`/admin/promo-codes` — `docs/29`), **CD GHCR** (workflow `cd.yml` déclenché
-sur CI verte de `main`, images `ghcr.io/<owner>/shoppulse-{api,web}` taguées
-SHA + latest, cache gha, `GITHUB_TOKEN` suffit, GHCR exige des noms en
-minuscules ; consommation via `docker/compose.images-override.yml` —
-`docs/30`), **accueil carrousel + WhatsApp** (`HeroSlider` îlot interactif :
-pause WCAG 2.2.2, pause au survol/focus, `prefers-reduced-motion` via module JS
-— jamais `eval`, bloqué par la CSP ; h1 masqué pour nommer la page ; cibles
-tactiles ≥ 24 px ; diapositives générées depuis le catalogue ; CTA WhatsApp =
-lien `wa.me` simple, numéro en configuration `Store:WhatsApp` ; CTA contextuel
-sur la confirmation de commande — référence + montant dans le message pré-rempli,
-molécule `WhatsAppCta` — `docs/31`), **tunnel de commande pro** (layout 2 colonnes
+unique `PromoDiscount.Compute` partagée panier/validation/commande, consommation
+atomique en transaction — UPDATE conditionnel comme le stock, aperçu
+`/api/promo-codes/validate` sans consommation, instantanés `PromoCode`/
+`Discount` sur la commande, livraison offerte sur sous-total remisé, panier via
+`CartState.PromoCode`/`ICartGateway.PromoCode`, admin `/admin/promo-codes` —
+`docs/29`), **CD GHCR** (workflow `cd.yml` déclenché sur CI verte de `main`,
+images `ghcr.io/<owner>/shoppulse-{api,web}` taguées SHA + latest, cache gha,
+`GITHUB_TOKEN` suffit, GHCR exige des noms en minuscules ; consommation via
+`docker/compose.images-override.yml` — `docs/30`), **accueil carrousel +
+WhatsApp** (`HeroSlider` îlot interactif : pause WCAG 2.2.2, pause au
+survol/focus, `prefers-reduced-motion` via module JS — jamais `eval`, bloqué
+par la CSP ; h1 masqué pour nommer la page ; cibles tactiles ≥ 24 px ;
+diapositives générées depuis le catalogue ; CTA WhatsApp = lien `wa.me` simple,
+numéro en configuration `Store:WhatsApp` ; CTA contextuel sur la confirmation
+de commande — référence + montant dans le message pré-rempli, molécule
+`WhatsAppCta` — `docs/31`), **tunnel de commande pro** (layout 2 colonnes
 façon joutech : étapes numérotées, carte « Votre commande » sticky — aperçu aux
 règles serveur avant la commande, valeurs persistées après ; sélecteurs E2E
 préservés ; piège Razor `@(x).ToString()` = texte littéral — `docs/32`),
 **responsive mobile** (audit mesuré à 375 px : tables admin dans des conteneurs
-`.table-scroll` accessibles — role=region, tabindex, jamais display:block ; lignes
-de panier et nav en flex-wrap ; test E2E permanent « zéro défilement horizontal »
-sur 375 px ; piège : --build Docker peut servir un vieux CSS — vérifier DANS le
-conteneur, rebuild --no-cache — `docs/33`).
+`.table-scroll` accessibles — role=region, tabindex, jamais display:block ;
+lignes de panier et nav en flex-wrap ; test E2E permanent « zéro défilement
+horizontal » sur 375 px ; piège : --build Docker peut servir un vieux CSS —
+vérifier DANS le conteneur, rebuild --no-cache — `docs/33`), **alertes métier**
+(jauge observable `shoppulse_low_stock_products` côté API — collectée à chaque
+scrape, seuil `Store:LowStockThreshold`, stock=0 volontairement exclu ;
+fraîcheur des sauvegardes via le collecteur textfile de node-exporter — backup.sh
+écrit `shoppulse_backup_last_success_epoch_seconds` après chaque archive vérifiée ;
+3 règles — `LowStockProducts`, `BackupTooOld` (> 26 h), `BackupNeverSucceeded`
+(`absent()`, critical) ; 10e service `node-exporter` ; chaîne prouvée par 3
+déclenchements réels dans Mailpit + 1 RESOLVED — `docs/34`).
 
-Évolutions possibles (non faites) : alertes métier (stock bas, ancienneté du
-dernier dump), backend de traces persistant, sauvegarde externalisée (règle 3-2-1),
-i18n des pages publiques catalogue/panier, pagination des avis, cumul et
-restrictions de codes promo, scan de vulnérabilités d'images, déploiement
+Évolutions possibles (non faites) :
+backend de traces persistant, sauvegarde externalisée (règle
+3-2-1), i18n des pages publiques catalogue/panier, pagination des avis, cumul
+et restrictions de codes promo, scan de vulnérabilités d'images, déploiement
 automatique vers un serveur.
 
 ## 2. Structure du dépôt
@@ -112,7 +119,8 @@ NuGet bloquant sur vulnérabilités ≥ moderate).
 ```
 src/
   ShopPulse.Domain/            # Modèles purs (Product, Order, Pricing) — aucune
-                               # référence ASP.NET (imposé par les tests d'architecture)
+                               # référence ASP.NET/EF Core (imposé par les tests
+                               # d'architecture NetArchTest)
   ShopPulse.Application/       # Ports : IProductService, IOrderPlacer,
                                # IPaymentGateway, IOrderAdmin… + StoreConfig
   ShopPulse.Infrastructure/    # Adaptateurs : Persistence/ (EF Core, migrations,
@@ -125,32 +133,39 @@ src/
   ShopPulse.UI/                # RCL design system : jetons CSS --sp-*, composants
                                # Atomic Design (Atoms/Molecules/Organisms/Templates),
                                # ressources i18n SharedResource.{fr,en,ar}.resx
+                               # (~100 clés, 102 en arabe — 6 formes de pluriel)
   ShopPulse.Features.Catalog/  # RCLs métier (pages + composants + module DI) :
   ShopPulse.Features.Cart/     #   chaque feature enregistre SES services via
-  ShopPulse.Features.Checkout/ #   CatalogModule : IShopModule (frontières nettes)
-  ShopPulse.Features.Account/
+  ShopPulse.Features.Checkout/ #   XxxModule : IShopModule (frontières nettes,
+  ShopPulse.Features.Account/  #   vérifiées par NetArchTest)
   ShopPulse.Features.Admin/
   ShopPulse.Api/               # Minimal API : /api/products, /api/orders,
-                               # /api/admin/*, /webhooks/stripe, /hubs/stock
-                               # (SignalR), /health, /metrics, OutboxWorker
+                               # /api/admin/*, /api/promo-codes/*,
+                               # /webhooks/stripe, /hubs/stock (SignalR),
+                               # /health, /metrics, OutboxWorker
   ShopPulse.Web/               # Hôte Blazor Server : OIDC, sécurité, CSP,
                                # composition des modules via AddAdditionalAssemblies
 tests/
-  ShopPulse.Architecture.Tests/  # NetArchTest : règles de dépendances (14 tests)
+  ShopPulse.Architecture.Tests/  # NetArchTest (frontières Domain/Features/UI)
+                                 # + pluriels CLDR + contraste AA (7 méthodes)
   ShopPulse.Api.Tests/           # Intégration : WebApplicationFactory +
-                                 # Testcontainers PostgreSQL + vrai Keycloak (16 tests)
-  ShopPulse.E2E/                 # Playwright : checkout, compte, admin, refresh
-                                 # token (4 tests + utilitaire Screenshots)
-  ShopPulse.A11y/                # axe-core : 5 pages × fr/en/ar (RTL inclus)
-docs/                    # Chapitres 00 à 33 (un par étape), adr/, manuscrit/, images/
+                                 # Testcontainers PostgreSQL + vrai Keycloak
+                                 # (18 tests : matrice API, codes promo, avis)
+  ShopPulse.E2E/                 # Playwright : checkout, compte, admin, CSP (×2),
+                                 # accueil, responsive mobile, codes promo,
+                                 # refresh token, avis — 11 tests + utilitaire
+                                 # Screenshots (à lancer via --filter Screenshots)
+  ShopPulse.A11y/                # axe-core WCAG 2.2 AA : 6 chemins couvrant
+                                 # fr/en/ar (RTL inclus)
+docs/                    # Chapitres 00 à 34 (un par étape), adr/, manuscrit/, images/
 Livre/                   # Chapitres illustrés du livre + PDF final
 docker/keycloak/         # realm-shoppulse.json importé au démarrage
 docker/postgres/         # backup.sh (sauvegardes périodiques, service « backup »)
-docker/prometheus/       # prometheus.yml + alert.rules.yml (alerting, docs/26)
+docker/prometheus/       # prometheus.yml + alert.rules.yml (alerting, docs/26 et 34)
 docker/alertmanager/     # alertmanager.yml (notification email via Mailpit)
 scripts/dev.ps1          # Démarrage dev Windows (conteneurs + build Release + 2 fenêtres)
 docker-compose.yml       # Pile complète : db, backup, keycloak, mailpit, api, web,
-                         # jaeger (traces), prometheus + alertmanager (alerting)
+                         # jaeger (traces), prometheus, alertmanager, node-exporter (10 services)
 Skills.md                # Inventaire des compétences pratiquées (référence
                          # réutilisable pour de futurs projets)
 ```
@@ -184,8 +199,9 @@ Skills.md                # Inventaire des compétences pratiquées (référence
   `/health/live` (processus) vs `/health` (JSON détaillé des dépendances),
   métriques OpenTelemetry → Prometheus sur `/metrics`, traces distribuées
   OTLP → Jaeger (UI 16686), alerting Prometheus → Alertmanager → email Mailpit.
-- **Conteneurs** : `docker-compose.yml` = 9 services (db, backup, keycloak,
-  mailpit, api, web, jaeger, prometheus, alertmanager) avec DNS split-horizon
+- **Conteneurs** : `docker-compose.yml` = 10 services (db, backup, keycloak,
+  mailpit, api, web, jaeger, prometheus, alertmanager, node-exporter) avec DNS
+  split-horizon
   autour de Keycloak (`--hostname-backchannel-dynamic`) et volume Data
   Protection pour le Web.
 
@@ -231,17 +247,27 @@ Accès de développement :
 Pyramide vérifiée (les serveurs API + Web doivent tourner pour E2E et A11y) :
 
 ```bash
-dotnet test tests/ShopPulse.Architecture.Tests   # 14 règles NetArchTest (rapide, sans infra)
-dotnet test tests/ShopPulse.Api.Tests            # 16 tests d'intégration
+dotnet test tests/ShopPulse.Architecture.Tests   # 7 tests : règles NetArchTest
+                                                 # (Domain isolé, Features sans
+                                                 # dépendances croisées, UI sans
+                                                 # accès aux données) + pluriels
+                                                 # CLDR ar/fr + contraste AA
+dotnet test tests/ShopPulse.Api.Tests            # 18 tests d'intégration
                                                  # (WebApplicationFactory + Testcontainers
                                                  # PostgreSQL + vrai Keycloak — Docker requis)
-dotnet test tests/ShopPulse.E2E                  # 4 parcours Playwright
-                                                 # (checkout, compte, admin, refresh token)
-dotnet test tests/ShopPulse.A11y                 # axe-core WCAG 2.2 AA : 5 pages × 3 langues
+dotnet test tests/ShopPulse.E2E                  # 11 parcours Playwright
+                                                 # (checkout, compte, admin, CSP ×2,
+                                                 # accueil, responsive mobile, promo,
+                                                 # refresh token, avis)
+dotnet test tests/ShopPulse.A11y                 # axe-core WCAG 2.2 AA : 6 chemins
+                                                 # (accueil, catalogue, produit, panier
+                                                 # en /fr ; catalogue en /en et /ar)
 ```
 
 - E2E et A11y acceptent des cibles configurables : `SHOPPULSE_APIURL` /
   `SHOPPULSE_WEBURL`.
+- Les navigateurs Playwright doivent être installés une fois :
+  `pwsh tests/ShopPulse.E2E/bin/Debug/net10.0/playwright.ps1 install chromium`.
 - `Screenshots.cs` (E2E) est un utilitaire de capture visuelle, à lancer
   ponctuellement via `--filter Screenshots`.
 - Vérification manuelle attendue pour certains parcours : navigation clavier
@@ -251,7 +277,7 @@ dotnet test tests/ShopPulse.A11y                 # axe-core WCAG 2.2 AA : 5 page
 
 - **Langue** : documentation et textes d'interface en français ; l'anglais et
   l'arabe passent par `IStringLocalizer` + `SharedResource.{fr,en,ar}.resx`
-  (73 clés). Toute nouvelle clé doit exister dans les 3 langues.
+  (~100 clés). Toute nouvelle clé doit exister dans les 3 langues.
 - **Marqueurs du cours** : « Piège » signale une erreur fréquente, « Limite »
   ce que le code ne couvre volontairement pas. Les conserver et les utiliser
   dans tout ajout de documentation ou de commentaire.
@@ -264,12 +290,13 @@ dotnet test tests/ShopPulse.A11y                 # axe-core WCAG 2.2 AA : 5 page
   `CascadingValue`.
 - **CSS** : propriétés logiques (`margin-inline-start`, pas `margin-left`)
   pour le RTL ; jetons `--sp-*` du design system ; contraste WCAG 2.2 AA
-  (texte 4,5:1, bordures/focus 3:1) dans les deux thèmes.
+  (texte 4,5:1, bordures/focus 3:1) dans les deux thèmes ; **aucun style
+  inline** (CSP `style-src 'self'`).
 - **ARIA en Razor** : jamais d'attribut booléen nu — écrire
   `aria-expanded="@(_open ? "true" : "false")"`.
 - **Interop JS / focus** : `FocusAsync` et l'interop JS attendent
   `OnAfterRenderAsync` ; jamais de `showModal()` pendant le prerender ;
-  `@key` sur les nœuds focalisés.
+  `@key` sur les nœuds focalisés ; jamais de `eval` (bloqué par la CSP).
 - **Réseau** : tout cache a une règle d'invalidation ; tout appel réseau a un
   délai, une reprise et une annulation ; **ne jamais réessayer une écriture
   non idempotente** ; les prix sont toujours recalculés côté serveur.
@@ -293,7 +320,8 @@ compris dans Blazor Server.
   antiforgery, validation du `returnUrl` (anti open redirect), expiration de
   session (inactivité 20 min + absolue 8 h).
 - **CSP appliquée** (bloquante) avec nonce par requête (le `<ImportMap>` exige
-  le nonce ; le JSON-LD aussi), `frame-ancestors 'none'`, HSTS hors dev.
+  le nonce ; le JSON-LD aussi), `frame-ancestors 'none'`, HSTS hors dev,
+  `style-src 'self'` sans `unsafe-inline` (docs/24).
 - API : JWT bearer (`MapInboundClaims=false` — sinon `sub` est renommé),
   RateLimiter (100 req/min par utilisateur/IP), CORS strict, 404 plutôt que
   403 pour ne pas révéler l'existence d'une commande, signature HMAC en temps
@@ -308,15 +336,16 @@ compris dans Blazor Server.
 
 ## 8. Accessibilité et internationalisation
 
-- Objectif **WCAG 2.2 niveau AA**, vérifié par axe-core (matrice 5 pages ×
-  3 langues, y compris le miroir RTL de l'arabe).
+- Objectif **WCAG 2.2 niveau AA**, vérifié par axe-core (accueil, catalogue,
+  fiche produit, panier en français ; catalogue en anglais et en arabe —
+  le miroir RTL de l'arabe est aussi testé).
 - Locales `/fr/...`, `/en/...`, `/ar/...` : middleware `LocalePathMiddleware`
   (préfixe → `PathBase` + culture, cookie `sp_locale`, `Accept-Language` ; ne
   jamais rediriger `/api` ni `/_blazor`).
 - HTML sémantique d'abord, skip links via `a11y.js` (car `<base href="/">`
   casse les ancres), `LiveAnnouncer` (`aria-live` injectés dans `App.razor`),
-  pluriels CLDR (6 formes en arabe via `PluralRules.cs`), `<bdi>` pour isoler
-  le texte latin en arabe.
+  pluriels CLDR (6 formes en arabe via `PluralRules.cs`, testées dans
+  ShopPulse.Architecture.Tests), `<bdi>` pour isoler le texte latin en arabe.
 - Le client HTTP transmet manuellement `Accept-Language` à l'API.
 
 ## 9. Workflow Git (obligatoire pour tout agent)
@@ -345,6 +374,10 @@ Adopté après coup (le projet a historiquement été développé sur `main`) :
   statuts sont **requis** par la protection de `main` : une PR rouge ne se
   fusionne pas. Le message de commit suit le style du dépôt : français,
   première ligne résumée, corps en puces (quoi + preuves : scores de tests).
+- **CD** (`.github/workflows/cd.yml`, docs/30) : publié sur GHCR quand la CI
+  se termine avec succès sur `main` (`workflow_run`) ; images
+  `ghcr.io/<owner>/shoppulse-{api,web}` taguées SHA + `latest` ; un lancement
+  manuel (`workflow_dispatch`) est possible.
 
 ## 10. Points de vigilance pour un agent
 
@@ -372,7 +405,9 @@ Adopté après coup (le projet a historiquement été développé sur `main`) :
     payée ;
   - `scripts/dev.ps1` build en Release car le dossier `bin/Debug` peut rester
     verrouillé par d'anciens processus Windows (d'où les dossiers `bin-local/`
-    présents dans le dépôt — artefacts de build, ne pas les modifier).
+    présents dans le dépôt — artefacts de build, ne pas les modifier) ;
+  - Docker `--build` peut servir un vieux CSS en cache — vérifier dans le
+    conteneur, rebuild `--no-cache` si besoin (docs/33).
 - Les deux PDF à la racine ne sont pas tous indexables : le cours est
   extractible par `pdftotext` ; le diaporama « Architecture Universelle » est
   composé d'images (le visualiser page par page).
