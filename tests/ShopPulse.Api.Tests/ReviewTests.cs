@@ -111,4 +111,47 @@ public class ReviewTests(ApiFactory factory)
               var final = await http.GetFromJsonAsync<ProductReviews>($"api/products/{ProductId}/reviews");
               Assert.DoesNotContain(final!.Reviews, r => r.Id == reviewId);
        }
+
+       [Fact]
+       public async Task Reviews_paginate_et_l_agregat_porte_sur_tous_les_avis()
+       {
+              var http = Client();
+              var clientToken = await TokenAsync("client", "client1234");
+              var adminToken = await TokenAsync("demo", "demo1234");
+              const int pid = 7;   // produit dédié à ce test
+
+              // Deux avis distincts — un par utilisateur authentifié (unicité produit×utilisateur).
+              await http.SendAsync(Authed(HttpMethod.Post, $"api/products/{pid}/reviews", clientToken,
+                     new { rating = 4, comment = "Premier avis paginé." }));
+              await http.SendAsync(Authed(HttpMethod.Post, $"api/products/{pid}/reviews", adminToken,
+                     new { rating = 2, comment = "Second avis paginé." }));
+
+              // Page 1 (taille 1) : UN avis dans la page, mais agrégat sur TOUS.
+              var p1 = await http.GetFromJsonAsync<ProductReviews>($"api/products/{pid}/reviews?page=1&pageSize=1");
+              Assert.Single(p1!.Reviews);
+              Assert.Equal(2, p1.TotalCount);
+              Assert.Equal(2, p1.Rating.Count);
+              Assert.Equal(3.0, p1.Rating.Average);   // (4 + 2) / 2 — pas seulement la page
+              Assert.Equal(1, p1.Page);
+
+              // Page 2 : l'autre avis. Page 0 : bornée à 1 (même premier avis).
+              var p2 = await http.GetFromJsonAsync<ProductReviews>($"api/products/{pid}/reviews?page=2&pageSize=1");
+              Assert.Single(p2!.Reviews);
+              Assert.NotEqual(p1.Reviews[0].AuthorName, p2.Reviews[0].AuthorName);
+              var p0 = await http.GetFromJsonAsync<ProductReviews>($"api/products/{pid}/reviews?page=0&pageSize=1");
+              Assert.Equal(p1.Reviews[0].AuthorName, p0!.Reviews[0].AuthorName);
+
+              // Sans paramètres : page 1 entière (taille par défaut 5 → les 2 avis).
+              var def = await http.GetFromJsonAsync<ProductReviews>($"api/products/{pid}/reviews");
+              Assert.Equal(2, def!.Reviews.Count);
+              Assert.Equal(1, def.Page);
+              Assert.Equal(5, def.PageSize);   // EfReviewService.DefaultPageSize
+
+              // Nettoyage (modération) pour ne pas polluer la base partagée de la collection.
+              foreach (var r in def.Reviews)
+              {
+                     var del = await http.SendAsync(Authed(HttpMethod.Delete, $"api/admin/reviews/{r.Id}", adminToken));
+                     Assert.Equal(HttpStatusCode.NoContent, del.StatusCode);
+              }
+       }
 }

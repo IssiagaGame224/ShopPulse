@@ -6,8 +6,9 @@ namespace ShopPulse.Application;
 /// de l'utilisateur voyage via le client HTTP « api »), modération back-office.</summary>
 public interface IReviewService
 {
-       /// <summary>Agrégat + avis récents ; null si le produit n'existe pas.</summary>
-       Task<ProductReviews?> GetForProductAsync(int productId, CancellationToken ct = default);
+       /// <summary>Agrégat (sur tous les avis) + page demandée ; null si le produit
+       /// n'existe pas. La taille de page suit l'API (docs/36).</summary>
+       Task<ProductReviews?> GetForProductAsync(int productId, int page = 1, CancellationToken ct = default);
 
        Task<ReviewSubmitResult> SubmitAsync(int productId, int rating, string comment, CancellationToken ct = default);
 

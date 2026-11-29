@@ -231,10 +231,16 @@ api.MapGet("/products/{id:int}", async (int id, ShopPulse.Application.IProductSe
 .Produces<Product>(StatusCodes.Status200OK)
 .ProducesProblem(StatusCodes.Status404NotFound);
 
-// Avis clients (docs/28) : lecture publique — agrégat + avis récents du produit.
-api.MapGet("/products/{id:int}/reviews", async (int id, EfReviewService reviews, CancellationToken ct) =>
+// Avis clients (docs/28, pagination docs/36) : lecture publique — agrégat (sur
+// TOUS les avis) + page demandée, du plus récent au plus ancien. Les paramètres
+// sont bornés côté service (page ≥ 1, pageSize 1..50).
+api.MapGet("/products/{id:int}/reviews", async (
+              int id, int? page, int? pageSize, EfReviewService reviews, CancellationToken ct) =>
 {
-       var result = await reviews.GetForProductAsync(id, ct);
+       // Lambda = pas de valeur par défaut possible : nullables + repli sur les
+       // constantes du service (même règle que la borne, un seul endroit).
+       var result = await reviews.GetForProductAsync(
+              id, page ?? 1, pageSize ?? EfReviewService.DefaultPageSize, ct);
        return result is null ? Results.NotFound() : Results.Ok(result);
 })
 .WithName("GetProductReviews")

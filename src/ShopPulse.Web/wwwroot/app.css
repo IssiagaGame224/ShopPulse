@@ -274,6 +274,9 @@ thead th { border-block-end: 2px solid var(--sp-color-border); }
         padding-block: var(--sp-space-2); }
 .review-meta { display: flex; gap: var(--sp-space-2); align-items: baseline; flex-wrap: wrap; }
 .review-own { font-size: .85rem; opacity: .75; }
+/* Pagination des avis (docs/36) : même motif que le catalogue, en boutons */
+.review-pager { display: flex; align-items: center; gap: var(--sp-space-3);
+        margin-block-start: var(--sp-space-3); }
 
 /* Codes promo (docs/29) : champ panier + création back-office */
 .promo-row { margin-block-end: var(--sp-space-2); }

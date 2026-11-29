@@ -1,8 +1,8 @@
-@* Îlot interactif de la fiche produit : agrégat + liste des avis (chargés au
-   prerender, donc présents dans le HTML statique) et formulaire de soumission
-   pour les clients connectés. Un second envoi remplace l'avis existant (upsert
-   côté API). La page hôte (ProductDetail) reste en français comme le reste du
-   catalogue — voir la Limite i18n dans docs/28. *@
+@* Îlot interactif de la fiche produit : agrégat + page d'avis (chargée au
+   prerender, donc présents dans le HTML statique ; pagination en boutons,
+   docs/36) et formulaire de soumission pour les clients connectés. Un second
+   envoi remplace l'avis existant (upsert côté API). La page hôte (ProductDetail)
+   reste en français comme le reste du catalogue — voir la Limite i18n dans docs/28. *@
 @inject IReviewService Reviews
 @inject AuthenticationStateProvider AuthProvider
 @inject ILiveAnnouncer Announcer
@@ -85,6 +85,24 @@
                             }
                      </ul>
               }
+
+              @* Pagination (docs/36) : affichée uniquement si plusieurs pages.
+                 Boutons (pas de liens) : l'état vit dans l'îlot interactif,
+                 la query string reste réservée au catalogue. *@
+              @if (TotalPages > 1)
+              {
+                     <nav class="review-pager" aria-label="Pagination des avis">
+                            @if (_page > 1)
+                            {
+                                   <button type="button" class="sp-btn" @onclick="() => AllerALaPageAsync(_page - 1)">← Précédent</button>
+                            }
+                            <span aria-live="polite">Page @_page / @TotalPages</span>
+                            @if (_page < TotalPages)
+                            {
+                                   <button type="button" class="sp-btn" @onclick="() => AllerALaPageAsync(_page + 1)">Suivant →</button>
+                            }
+                     </nav>
+              }
        }
 </section>
 
@@ -92,6 +110,7 @@
        [Parameter, EditorRequired] public int ProductId { get; set; }
 
        private ProductReviews? _data;
+       private int _page = 1;
        private bool _isAuthenticated;
        private string? _userName;
        private int _rating = 5;
@@ -100,6 +119,9 @@
        private string? _error;
        private Review? _ownReview;
 
+       private int TotalPages => _data is null ? 1
+              : Math.Max(1, (int)Math.Ceiling(_data.TotalCount / (double)_data.PageSize));
+
        protected override async Task OnInitializedAsync()
        {
               var auth = await AuthProvider.GetAuthenticationStateAsync();
@@ -107,7 +129,7 @@
               _userName = auth.User.FindFirst("preferred_username")?.Value
                      ?? auth.User.Identity?.Name;
 
-              await LoadAsync();
+              await ChargerAsync();
               _ownReview = _data?.Reviews.FirstOrDefault(r => r.AuthorName == _userName);
               if (_ownReview is not null)
               {
@@ -116,7 +138,14 @@
               }
        }
 
-       private async Task LoadAsync() => _data = await Reviews.GetForProductAsync(ProductId);
+       private async Task ChargerAsync() => _data = await Reviews.GetForProductAsync(ProductId, _page);
+
+       private async Task AllerALaPageAsync(int page)
+       {
+              _page = page;
+              await ChargerAsync();
+              Announcer.Announce($"Avis : page {page} sur {TotalPages}.");
+       }
 
        private async Task SubmitAsync()
        {
@@ -133,7 +162,8 @@
                      switch (await Reviews.SubmitAsync(ProductId, _rating, _comment.Trim()))
                      {
                             case ReviewSubmitResult.Ok:
-                                   await LoadAsync();   // la liste et la moyenne reflètent l'avis
+                                   _page = 1;            // l'avis publié est le plus récent : il est sur la page 1
+                                   await ChargerAsync(); // la liste et la moyenne reflètent l'avis
                                    Announcer.Announce("Votre avis a été publié.");
                                    break;
                             case ReviewSubmitResult.Unauthorized:

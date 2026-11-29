@@ -11,10 +11,11 @@ namespace ShopPulse.Infrastructure;
 /// anonyme, la soumission et la modération portent l'identité.</summary>
 public sealed class ReviewApiClient(IHttpClientFactory factory) : IReviewService
 {
-       public async Task<ProductReviews?> GetForProductAsync(int productId, CancellationToken ct = default)
+       public async Task<ProductReviews?> GetForProductAsync(
+              int productId, int page = 1, CancellationToken ct = default)
        {
               var response = await factory.CreateClient("api")
-                     .GetAsync($"api/products/{productId}/reviews", ct);
+                     .GetAsync($"api/products/{productId}/reviews?page={page}", ct);
               return response.StatusCode == HttpStatusCode.NotFound
                      ? null
                      : await response.Content.ReadFromJsonAsync<ProductReviews>(ct);
