@@ -242,6 +242,12 @@
   <data name="MaxUsesLabel" xml:space="preserve">
     <value>Utilisations max</value>
   </data>
+  <data name="PromoMinSubtotalLabel" xml:space="preserve">
+    <value>Seuil min. (€)</value>
+  </data>
+  <data name="ColMinSubtotal" xml:space="preserve">
+    <value>Seuil min.</value>
+  </data>
   <data name="KindPercent" xml:space="preserve">
     <value>Pourcentage</value>
   </data>

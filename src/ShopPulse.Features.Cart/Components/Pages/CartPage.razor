@@ -53,7 +53,10 @@ else
 
        <aside class="cart-summary" aria-label="Récapitulatif du panier">
               @{ var subtotal = Cart.State.Total(_catalog);
-                 var discount = _promo?.DiscountFor(subtotal) ?? 0m;
+                 // L'éligibilité au seuil minimum est re-vérifiée localement : si les
+                 // quantités ont chuté sous le seuil, la remise disparaît (docs/37).
+                 var discount = _promo is { } preview && preview.IsEligibleFor(subtotal)
+                        ? preview.DiscountFor(subtotal) : 0m;
                  var shipping = _store.ShippingFor(subtotal - discount);
                  var total = subtotal - discount + shipping; }
               @if (shipping > 0)
@@ -70,6 +73,13 @@ else
                                    Code <strong>@applied</strong> appliqué
                                    <button type="button" @onclick="RemovePromo">Retirer</button>
                             </p>
+                            @if (_promo is { } p && !p.IsEligibleFor(subtotal))
+                            {
+                                   <p class="promo-error">
+                                          Ce code est valable dès <strong>@(p.MinimumSubtotal!.Value.ToString("0.00")) €</strong>
+                                          d'achat — la remise s'appliquera quand le sous-total atteindra ce seuil.
+                                   </p>
+                            }
                      }
                      else
                      {
@@ -141,9 +151,16 @@ else
               _store = await Query.GetAsync("store:config",
                      ct => StoreConfigProvider.GetAsync(ct), TimeSpan.FromMinutes(5));
 
-              // Code déjà appliqué dans ce circuit : revalider pour l'aperçu.
+              // Code déjà appliqué dans ce circuit : revalider pour l'aperçu. Sous le
+              // seuil minimum, l'API refuse (400) → _promo null : le code reste
+              // affiché « appliqué » sans remise ; la commande serait de toute façon
+              // refusée serveur avec un message explicite. Dans le MÊME circuit,
+              // _promo survit (ApplyPromoAsync) et l'hint « valable dès… » s'affiche.
               if (Cart.State.PromoCode is { } existing)
-                     _promo = await Promos.ValidateAsync(existing, Cart.State.Total(_catalog));
+              {
+                     var (preview, _) = await Promos.ValidateAsync(existing, Cart.State.Total(_catalog));
+                     _promo = preview;
+              }
        }
 
        /// <summary>Validation serveur SANS consommation : le code n'est réellement
@@ -155,10 +172,12 @@ else
               _checkingPromo = true;
               try
               {
-                     var preview = await Promos.ValidateAsync(_promoInput, Cart.State.Total(_catalog));
+                     var (preview, error) = await Promos.ValidateAsync(_promoInput, Cart.State.Total(_catalog));
                      if (preview is null)
                      {
-                            _promoError = "Code promo invalide, expiré ou épuisé.";
+                            // Le message du serveur distingue « sous le seuil » des autres
+                            // refus — l'utilisateur sait quoi faire (docs/37).
+                            _promoError = error ?? "Code promo invalide, expiré ou épuisé.";
                             return;
                      }
                      _promo = preview;

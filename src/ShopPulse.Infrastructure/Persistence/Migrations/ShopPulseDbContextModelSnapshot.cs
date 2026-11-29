@@ -2733,6 +2733,10 @@ namespace ShopPulse.Infrastructure.Persistence.Migrations
                     b.Property<int?>("MaxUses")
                         .HasColumnType("integer");
 
+                    b.Property<decimal?>("MinimumSubtotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<int>("UsedCount")
                         .HasColumnType("integer");
 

@@ -14,15 +14,17 @@ public sealed class PromoApiClient(IHttpClientFactory factory) : IPromoService
        {
               Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }   // Kind en clair
        };
-       public async Task<PromoPreview?> ValidateAsync(string code, decimal subtotal, CancellationToken ct = default)
+       public async Task<(PromoPreview? Preview, string? Error)> ValidateAsync(
+              string code, decimal subtotal, CancellationToken ct = default)
        {
               var response = await factory.CreateClient("api").PostAsJsonAsync(
                      "api/promo-codes/validate", new ValidatePromoRequest(code, subtotal), ct);
-              if (!response.IsSuccessStatusCode) return null;
+              if (!response.IsSuccessStatusCode)
+                     return (null, await ReadErrorAsync(response, ct));
               var dto = await response.Content.ReadFromJsonAsync<PromoValidationDto>(ct);
               return dto is null || !Enum.TryParse<PromoKind>(dto.Kind, out var kind)
-                     ? null
-                     : new PromoPreview(dto.Code, kind, dto.Value);
+                     ? (null, "Réponse de validation inattendue.")
+                     : (new PromoPreview(dto.Code, kind, dto.Value, dto.MinimumSubtotal), null);
        }
 
        public async Task<IReadOnlyList<PromoCode>> GetAllAsync(CancellationToken ct = default) =>
@@ -31,10 +33,10 @@ public sealed class PromoApiClient(IHttpClientFactory factory) : IPromoService
 
        public async Task<(PromoCode? Promo, string? Error)> CreateAsync(
               string code, PromoKind kind, decimal value, DateTimeOffset? expiresAt, int? maxUses,
-              CancellationToken ct = default)
+              decimal? minimumSubtotal = null, CancellationToken ct = default)
        {
               var response = await factory.CreateClient("api").PostAsJsonAsync("api/admin/promo-codes",
-                     new CreatePromoCodeRequest(code, kind.ToString(), value, expiresAt, maxUses), ct);
+                     new CreatePromoCodeRequest(code, kind.ToString(), value, expiresAt, maxUses, minimumSubtotal), ct);
               if (response.IsSuccessStatusCode)
                      return (await response.Content.ReadFromJsonAsync<PromoCode>(_json, ct), null);
               return (null, await ReadErrorAsync(response, ct));

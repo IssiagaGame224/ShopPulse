@@ -245,6 +245,12 @@
   <data name="MaxUsesLabel" xml:space="preserve">
     <value>أقصى عدد استخدامات</value>
   </data>
+  <data name="PromoMinSubtotalLabel" xml:space="preserve">
+    <value>الحد الأدنى للمبلغ (€)</value>
+  </data>
+  <data name="ColMinSubtotal" xml:space="preserve">
+    <value>الحد الأدنى</value>
+  </data>
   <data name="KindPercent" xml:space="preserve">
     <value>نسبة مئوية</value>
   </data>
