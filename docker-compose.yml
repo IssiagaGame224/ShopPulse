@@ -82,6 +82,8 @@ services:
   # Sauvegardes PostgreSQL (chapitre docs/23) : pg_dump périodique vers le volume
   # pgbackups, rétention de 7 archives. Déclenchement manuel :
   #   docker compose exec backup sh /usr/local/bin/sp-backup.sh --once
+  # Le répertoire textfile (/meta) est relu par node-exporter : Prometheus alerte
+  # si la dernière archive vérifiée vieillit (docs/34, règle BackupTooOld).
   # Procédure de restauration : docs/23-sauvegardes-postgresql.md.
   backup:
     image: postgres:17-alpine
@@ -94,12 +96,27 @@ services:
       PGDATABASE: shoppulse
       BACKUP_INTERVAL: "86400"   # 24 h — abaisser pour tester
       BACKUP_RETENTION: "7"
+      BACKUP_TEXTFILE_DIR: /meta
     volumes:
       - ./docker/postgres/backup.sh:/usr/local/bin/sp-backup.sh:ro
       - pgbackups:/backups
+      - backupmeta:/meta
     depends_on:
       db:
         condition: service_healthy
+
+  # Exposeur « textfile » (chapitre docs/34) : collecteur minimal — uniquement le
+  # fichier .prom écrit par le service backup. Port 9100 pour vérification locale.
+  node-exporter:
+    image: prom/node-exporter:latest
+    command:
+      - --collector.disable-defaults
+      - --collector.textfile
+      - --collector.textfile.directory=/textfile
+    volumes:
+      - backupmeta:/textfile:ro
+    ports:
+      - "9100:9100"
 
   # Alerting (chapitre docs/26) : Prometheus scrape /metrics des services et
   # évalue les règles d'alerte ; Alertmanager notifie par email via Mailpit.
@@ -161,3 +178,4 @@ volumes:
   dataprotection-keys:
   pgdata:
   pgbackups:
+  backupmeta:

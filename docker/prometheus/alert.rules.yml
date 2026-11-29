@@ -1,5 +1,6 @@
-# Règles d'alerte ShopPulse (chapitre docs/26).
-# Trois familles : disponibilité (up), taux d'erreurs 5xx, latence p95.
+# Règles d'alerte ShopPulse (chapitre docs/26, métier en docs/34).
+# Cinq familles : disponibilité (up), taux d'erreurs 5xx, latence p95,
+# stock bas, fraîcheur des sauvegardes PostgreSQL.
 groups:
   - name: shoppulse
     rules:
@@ -39,3 +40,37 @@ groups:
         annotations:
           summary: "Latence p95 > 1 s sur {{ $labels.job }}"
           description: "Le 95e percentile des requêtes dépasse 1 s depuis 10 minutes."
+
+      # Stock bas (docs/34) : des produits sont sous le seuil de réapprovisionnement
+      # (jauge shoppulse_low_stock_products, API). La rupture délibérée (stock = 0)
+      # n'y figure pas — voir la Limite du chapitre.
+      - alert: LowStockProducts
+        expr: shoppulse_low_stock_products > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} produit(s) sous le seuil de stock bas"
+          description: "Des produits ont un stock au-dessus de zéro mais sous le seuil (Store:LowStockThreshold). Réapprovisionnement conseillé."
+
+      # Sauvegarde PostgreSQL trop vieille (docs/34) : le service backup n'a produit
+      # aucune archive vérifiée depuis plus de 26 h (intervalle 24 h + marge).
+      - alert: BackupTooOld
+        expr: time() - shoppulse_backup_last_success_epoch_seconds > 93600
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Dernière sauvegarde PostgreSQL il y a plus de 26 h"
+          description: "Aucune archive vérifiée (pg_dump + pg_restore --list) depuis plus de 26 h : vérifier le service backup."
+
+      # La métrique de sauvegarde est absente : jamais de sauvegarde réussie ou
+      # exposition textfile cassée — plus grave qu'une sauvegarde vieille.
+      - alert: BackupNeverSucceeded
+        expr: absent(shoppulse_backup_last_success_epoch_seconds)
+        for: 30m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Aucune sauvegarde PostgreSQL détectée"
+          description: "shoppulse_backup_last_success_epoch_seconds est absente de Prometheus : jamais de sauvegarde vérifiée ou node-exporter/textfile en panne."
