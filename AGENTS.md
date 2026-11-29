@@ -104,11 +104,17 @@ déclenchements réels dans Mailpit + 1 RESOLVED — `docs/34`), **scan
 d'images Docker** (3e job CI : build sans push des images api/web + Trivy via
 son image Docker épinglée — CVE HIGH/CRITICAL = échec ; piège : trivy-action
 référence un tag setup-trivy disparu, on lance le scanner en direct ; complète
-l'audit NuGet par celui du système des images — `docs/35`).
+l'audit NuGet par celui du système des images — `docs/35`), **pagination des
+avis** (`GET /api/products/{id}/reviews?page=&pageSize=` — bornes dans le
+service page ≥ 1 / taille 1..50, agrégat GROUP BY sur TOUS les avis au lieu
+du Take(50) d'origine dont la moyenne était tronquée ; `ProductReviews` gagne
+Page/PageSize/TotalCount ; pager en boutons dans l'îlot, page 1 prerendue ;
+piège : un lambda minimal API ne peut pas avoir de paramètre par défaut —
+nullables + repli sur les constantes — `docs/36`).
 
 Évolutions possibles (non faites) :
 backend de traces persistant, sauvegarde externalisée (règle
-3-2-1), i18n des pages publiques catalogue/panier, pagination des avis, cumul
+3-2-1), i18n des pages publiques catalogue/panier, cumul
 et restrictions de codes promo, déploiement automatique vers un serveur.
 
 ## 2. Structure du dépôt
@@ -160,7 +166,7 @@ tests/
                                  # Screenshots (à lancer via --filter Screenshots)
   ShopPulse.A11y/                # axe-core WCAG 2.2 AA : 6 chemins couvrant
                                  # fr/en/ar (RTL inclus)
-docs/                    # Chapitres 00 à 34 (un par étape), adr/, manuscrit/, images/
+docs/                    # Chapitres 00 à 36 (un par étape), adr/, manuscrit/, images/
 Livre/                   # Chapitres illustrés du livre + PDF final
 docker/keycloak/         # realm-shoppulse.json importé au démarrage
 docker/postgres/         # backup.sh (sauvegardes périodiques, service « backup »)
