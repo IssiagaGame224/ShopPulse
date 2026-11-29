@@ -1,6 +1,6 @@
-# Règles d'alerte ShopPulse (chapitre docs/26, métier en docs/34).
-# Cinq familles : disponibilité (up), taux d'erreurs 5xx, latence p95,
-# stock bas, fraîcheur des sauvegardes PostgreSQL.
+# Règles d'alerte ShopPulse (chapitre docs/26, métier en docs/34 et docs/38).
+# Familles : disponibilité (up), taux d'erreurs 5xx, latence p95,
+# stock bas, fraîcheur des sauvegardes PostgreSQL (locale et copie externe).
 groups:
   - name: shoppulse
     rules:
@@ -74,3 +74,16 @@ groups:
         annotations:
           summary: "Aucune sauvegarde PostgreSQL détectée"
           description: "shoppulse_backup_last_success_epoch_seconds est absente de Prometheus : jamais de sauvegarde vérifiée ou node-exporter/textfile en panne."
+
+      # Copie externe rompue (docs/38) : la métrique n'est écrite QUE par un upload
+      # réussi — absente ou vieille, la règle 3-2-1 tombe même si le dump local est sain.
+      - alert: BackupUploadTooOld
+        expr: |
+          absent(shoppulse_backup_last_upload_epoch_seconds)
+            or time() - shoppulse_backup_last_upload_epoch_seconds > 93600
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Copie externe de la sauvegarde absente ou vieille"
+          description: "Aucune copie externe réussie depuis plus de 26 h (ou jamais) : vérifier le service minio et MC_HOST_backup du backup."

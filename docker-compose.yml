@@ -79,12 +79,14 @@ services:
       db:
         condition: service_healthy
 
-  # Sauvegardes PostgreSQL (chapitre docs/23) : pg_dump périodique vers le volume
-  # pgbackups, rétention de 7 archives. Déclenchement manuel :
+  # Sauvegardes PostgreSQL (chapitre docs/23, copie externe docs/38) : pg_dump
+  # périodique vers le volume pgbackups, rétention de 7 archives, copie de chaque
+  # archive vérifiée vers le bucket MinIO (règle 3-2-1). Déclenchement manuel :
   #   docker compose exec backup sh /usr/local/bin/sp-backup.sh --once
   # Le répertoire textfile (/meta) est relu par node-exporter : Prometheus alerte
-  # si la dernière archive vérifiée vieillit (docs/34, règle BackupTooOld).
-  # Procédure de restauration : docs/23-sauvegardes-postgresql.md.
+  # si la dernière archive vérifiée vieillit (docs/34) ou si la copie externe
+  # n'aboutit plus (docs/38, règle BackupUploadTooOld).
+  # Procédure de restauration : docs/23 et docs/38 (copie externe).
   backup:
     image: postgres:17-alpine
     command: sh /usr/local/bin/sp-backup.sh
@@ -97,6 +99,11 @@ services:
       BACKUP_INTERVAL: "86400"   # 24 h — abaisser pour tester
       BACKUP_RETENTION: "7"
       BACKUP_TEXTFILE_DIR: /meta
+      # Copie externe (docs/38) : bucket du service « s3 » (SeaweedFS) ; mc lit
+      # l'alias « backup » dans MC_HOST_backup. Vide = pas d'externalisation.
+      # SeaweedFS en dev accepte l'anonyme (identifiants vides).
+      BACKUP_S3_BUCKET: shoppulse-backups
+      MC_HOST_backup: http://:@s3:9000
     volumes:
       - ./docker/postgres/backup.sh:/usr/local/bin/sp-backup.sh:ro
       - pgbackups:/backups
@@ -104,6 +111,20 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # Copie externe des sauvegardes (docs/38, règle 3-2-1) : SeaweedFS, serveur
+  # S3-compatible en un seul conteneur = le « hors site » de démonstration
+  # (les images MinIO sur Docker Hub sont devenues privées en 2025 — piège
+  # consigné dans docs/38). Le backup crée le bucket lui-même au démarrage.
+  # API S3 : http://localhost:9000 — mini-UI filer : http://localhost:8888.
+  s3:
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -s3.port=9000   # sans -s3.port, SeaweedFS écoute 8333
+    volumes:
+      - s3data:/data
+    ports:
+      - "9000:9000"   # API S3 (mc, clients S3)
+      - "8888:8888"   # filer : mini-UI + API HTTP
 
   # Exposeur « textfile » (chapitre docs/34) : collecteur minimal — uniquement le
   # fichier .prom écrit par le service backup. Port 9100 pour vérification locale.
@@ -179,3 +200,4 @@ volumes:
   pgdata:
   pgbackups:
   backupmeta:
+  s3data:
