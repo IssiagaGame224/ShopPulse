@@ -100,13 +100,15 @@ fraîcheur des sauvegardes via le collecteur textfile de node-exporter — backu
 écrit `shoppulse_backup_last_success_epoch_seconds` après chaque archive vérifiée ;
 3 règles — `LowStockProducts`, `BackupTooOld` (> 26 h), `BackupNeverSucceeded`
 (`absent()`, critical) ; 10e service `node-exporter` ; chaîne prouvée par 3
-déclenchements réels dans Mailpit + 1 RESOLVED — `docs/34`).
+déclenchements réels dans Mailpit + 1 RESOLVED — `docs/34`), **scan
+d'images Docker** (3e job CI : build sans push des images api/web + Trivy —
+CVE HIGH/CRITICAL = échec, action épinglée ; complète l'audit NuGet par celui
+du système des images — `docs/35`).
 
 Évolutions possibles (non faites) :
 backend de traces persistant, sauvegarde externalisée (règle
 3-2-1), i18n des pages publiques catalogue/panier, pagination des avis, cumul
-et restrictions de codes promo, scan de vulnérabilités d'images, déploiement
-automatique vers un serveur.
+et restrictions de codes promo, déploiement automatique vers un serveur.
 
 ## 2. Structure du dépôt
 
@@ -368,10 +370,11 @@ Adopté après coup (le projet a historiquement été développé sur `main`) :
   décrit (quoi, pourquoi, vérifications), puis **demande la validation au
   propriétaire dans la conversation**. Jamais de merge sans accord explicite.
   Après merge : suppression de la branche (`gh pr merge --delete-branch`).
-- **CI obligatoire** (`.github/workflows/ci.yml`, docs/27) : deux jobs —
+- **CI obligatoire** (`.github/workflows/ci.yml`, docs/27) : deux jobs requis —
   *Build + tests rapides* (build, NetArchTest, intégration Testcontainers +
-  Keycloak) et *E2E + A11y* (pile compose complète + Playwright). Les deux
-  statuts sont **requis** par la protection de `main` : une PR rouge ne se
+  Keycloak) et *E2E + A11y* (pile compose complète + Playwright) — plus un
+  3e job non requis *Scan vulnérabilités images* (Trivy, docs/35). Les deux
+  statuts requis sont **imposés** par la protection de `main` : une PR rouge ne se
   fusionne pas. Le message de commit suit le style du dépôt : français,
   première ligne résumée, corps en puces (quoi + preuves : scores de tests).
 - **CD** (`.github/workflows/cd.yml`, docs/30) : publié sur GHCR quand la CI

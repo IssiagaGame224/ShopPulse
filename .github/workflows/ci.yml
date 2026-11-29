@@ -1,8 +1,10 @@
-# CI ShopPulse (chapitre docs/27) — deux jobs sur chaque PR vers main et chaque push sur main :
+# CI ShopPulse (chapitre docs/27) — trois jobs sur chaque PR vers main et chaque push sur main :
 #   1. build + tests rapides (architecture, intégration avec PostgreSQL Testcontainers
 #      et Keycloak en conteneur)
 #   2. E2E Playwright + axe-core contre la pile complète docker-compose (comme en local)
-# Les deux statuts sont requis pour fusionner une PR (protection de branche).
+#   3. scan de vulnérabilités des images Docker (Trivy, docs/35)
+# Les statuts 1 et 2 sont requis pour fusionner une PR (protection de branche) ;
+# le job 3 rejoint la protection dès que le propriétaire l'ajoute aux checks requis.
 name: CI
 
 on:
@@ -85,3 +87,38 @@ jobs:
       - name: Journaux des conteneurs en cas d'échec
         if: failure()
         run: docker compose logs --tail 100 api web
+
+  # Scan de vulnérabilités des images (docs/35) — complète l'audit NuGet
+  # (Directory.Build.props, dépendances .NET) par celui du système d'exploitation
+  # et des outils des images Docker. Échec sur CVE HIGH/CRITICAL.
+  scan:
+    name: Scan vulnérabilités images (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [api, web]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build de l'image (sans push — le scan suffit)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/ShopPulse.${{ matrix.service == 'api' && 'Api' || 'Web' }}/Dockerfile
+          load: true
+          tags: shoppulse-${{ matrix.service }}:scan
+          cache-from: type=gha,scope=${{ matrix.service }}
+
+      - name: Trivy — CVE HIGH/CRITICAL = échec
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          image-ref: shoppulse-${{ matrix.service }}:scan
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          # Limite : le rapport complet reste visible dans les journaux du job ;
+          # pas de SARIF vers l'onglet Code scanning (nécessite GHAS).
+          format: table
