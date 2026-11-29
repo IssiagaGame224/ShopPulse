@@ -350,10 +350,16 @@ api.MapPost("/promo-codes/validate", async (ValidatePromoRequest req, EfPromoSer
        if (string.IsNullOrWhiteSpace(req.Code) || req.Subtotal < 0)
               return (IResult)Results.BadRequest(new { error = "Code promo invalide." });
        var promo = await promos.FindUsableAsync(req.Code, ct);
+       // Éligibilité au sous-total : règle Domain (docs/37), vérifiée ICI aussi —
+       // la validation SANS consommation doit refléter exactement la commande.
+       if (promo is not null && !promo.IsEligibleFor(req.Subtotal))
+              return Results.BadRequest(new { error =
+                     $"Ce code est valable à partir de {promo.MinimumSubtotal:0.00} € d'achat." });
        return promo is null
               ? Results.BadRequest(new { error = "Code promo invalide, expiré ou épuisé." })
               : Results.Ok(new PromoValidationDto(promo.Code, promo.Kind.ToString(), promo.Value,
-                     ShopPulse.Domain.PromoDiscount.Compute(promo.Kind, promo.Value, req.Subtotal)));
+                     ShopPulse.Domain.PromoDiscount.Compute(promo.Kind, promo.Value, req.Subtotal),
+                     promo.MinimumSubtotal));
 })
 .WithName("ValidatePromoCode")
 .Produces<PromoValidationDto>(StatusCodes.Status200OK)
@@ -641,7 +647,8 @@ admin.MapPost("/promo-codes", async (CreatePromoCodeRequest req, EfPromoService 
 {
        if (!Enum.TryParse<ShopPulse.Domain.PromoKind>(req.Kind, ignoreCase: true, out var kind))
               return (IResult)Results.BadRequest(new { error = $"Type inconnu : « {req.Kind} » (Percent ou Amount)." });
-       var (promo, error) = await promos.CreateAsync(req.Code, kind, req.Value, req.ExpiresAt, req.MaxUses, ct);
+       var (promo, error) = await promos.CreateAsync(req.Code, kind, req.Value, req.ExpiresAt, req.MaxUses,
+              req.MinimumSubtotal, ct);
        return promo is null ? Results.BadRequest(new { error }) : Results.Ok(promo);
 })
 .WithName("AdminCreatePromoCode")

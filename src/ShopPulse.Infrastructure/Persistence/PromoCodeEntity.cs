@@ -15,11 +15,12 @@ public class PromoCodeEntity
        public decimal Value { get; set; }
        public DateTimeOffset? ExpiresAt { get; set; }
        public int? MaxUses { get; set; }
+       public decimal? MinimumSubtotal { get; set; }
        public int UsedCount { get; set; }
        public bool Active { get; set; }
 
        public PromoCode ToDomain() =>
-              new(Id, Code, Kind, Value, ExpiresAt, MaxUses, UsedCount, Active);
+              new(Id, Code, Kind, Value, ExpiresAt, MaxUses, MinimumSubtotal, UsedCount, Active);
 }
 
 public class PromoCodeEntityConfiguration : IEntityTypeConfiguration<PromoCodeEntity>
@@ -34,6 +35,7 @@ public class PromoCodeEntityConfiguration : IEntityTypeConfiguration<PromoCodeEn
               p.HasIndex(x => x.Code).IsUnique();
               p.Property(x => x.Kind).HasConversion<string>().HasMaxLength(10);
               p.Property(x => x.Value).HasPrecision(18, 2);
+              p.Property(x => x.MinimumSubtotal).HasPrecision(18, 2);   // null = pas de seuil (docs/37)
               // Codes de démonstration (dev/E2E) : -10 % et -5 € fixes.
               p.HasData(
                      new PromoCodeEntity { Id = 1, Code = "BIENVENUE10", Kind = PromoKind.Percent,

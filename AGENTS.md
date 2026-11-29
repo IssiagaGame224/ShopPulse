@@ -110,12 +110,20 @@ service page ≥ 1 / taille 1..50, agrégat GROUP BY sur TOUS les avis au lieu
 du Take(50) d'origine dont la moyenne était tronquée ; `ProductReviews` gagne
 Page/PageSize/TotalCount ; pager en boutons dans l'îlot, page 1 prerendue ;
 piège : un lambda minimal API ne peut pas avoir de paramètre par défaut —
-nullables + repli sur les constantes — `docs/36`).
+nullables + repli sur les constantes — `docs/36`), **codes promo : montant
+minimum** (`PromoCode.MinimumSubtotal` nullable + règle unique Domain
+`IsEligibleFor(subtotal)` consommée par la validation sans consommation
+(message 400 explicite), la création de commande (éligibilité vérifiée avant
+consommation — un code sous le seuil ne brûle jamais d'utilisation) et les
+aperçus panier/tunnel (re-vérifiés localement quand les quantités changent) ;
+migration `AddPromoMinimumSubtotal`, champ admin « Seuil min. » i18n ×3, 2 clés
+resx ; piège : « perte de données » du scaffolding = faux positif (UpdateData
+redondants retirés) — `docs/37`).
 
 Évolutions possibles (non faites) :
 backend de traces persistant, sauvegarde externalisée (règle
 3-2-1), i18n des pages publiques catalogue/panier, cumul
-et restrictions de codes promo, déploiement automatique vers un serveur.
+de codes promo, déploiement automatique vers un serveur.
 
 ## 2. Structure du dépôt
 
@@ -166,7 +174,7 @@ tests/
                                  # Screenshots (à lancer via --filter Screenshots)
   ShopPulse.A11y/                # axe-core WCAG 2.2 AA : 6 chemins couvrant
                                  # fr/en/ar (RTL inclus)
-docs/                    # Chapitres 00 à 36 (un par étape), adr/, manuscrit/, images/
+docs/                    # Chapitres 00 à 37 (un par étape), adr/, manuscrit/, images/
 Livre/                   # Chapitres illustrés du livre + PDF final
 docker/keycloak/         # realm-shoppulse.json importé au démarrage
 docker/postgres/         # backup.sh (sauvegardes périodiques, service « backup »)

@@ -206,7 +206,10 @@ else
               _products = all.ToDictionary(p => p.Id);
               _store = await StoreConfigProvider.GetAsync();
               if (Cart.PromoCode is { } code)
-                     _promo = await Promos.ValidateAsync(code, CartSubtotal);
+              {
+                     var (preview, _) = await Promos.ValidateAsync(code, CartSubtotal);
+                     _promo = preview;   // null sous le seuil minimum → aucune remise affichée (docs/37)
+              }
        }
 
        // ---- Récapitulatif « Votre commande » : la commande persistée fait foi dès
@@ -227,7 +230,8 @@ else
               _products.TryGetValue(l.ProductId, out var p) ? p.Price * l.Quantity : 0);
 
        private decimal SummarySubtotal => _order?.Subtotal ?? CartSubtotal;
-       private decimal SummaryDiscount => _order?.Discount ?? _promo?.DiscountFor(SummarySubtotal) ?? 0m;
+       private decimal SummaryDiscount => _order?.Discount
+              ?? (_promo is { } p && p.IsEligibleFor(SummarySubtotal) ? p.DiscountFor(SummarySubtotal) : 0m);
        private string? SummaryPromoCode => _order?.PromoCode ?? Cart.PromoCode;
        private decimal SummaryShipping => _order?.ShippingCost ?? _store.ShippingFor(SummarySubtotal - SummaryDiscount);
        private decimal SummaryTotal => _order?.Total ?? SummarySubtotal - SummaryDiscount + SummaryShipping;

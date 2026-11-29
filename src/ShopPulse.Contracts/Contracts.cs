@@ -55,12 +55,15 @@ public sealed record PlaceOrderRequest(
 public sealed record ValidatePromoRequest(string Code, decimal Subtotal);
 
 /// <summary>Réponse de validation : le code normalisé, son type ("Percent"/"Amount"),
-/// sa valeur, et la remise calculée pour le sous-total fourni.</summary>
-public sealed record PromoValidationDto(string Code, string Kind, decimal Value, decimal Discount);
+/// sa valeur, et la remise calculée pour le sous-total fourni. MinimumSubtotal
+/// permet au panier de re-vérifier l'éligibilité quand les quantités changent (docs/37).</summary>
+public sealed record PromoValidationDto(string Code, string Kind, decimal Value, decimal Discount,
+       decimal? MinimumSubtotal);
 
-/// <summary>Création d'un code promo (back-office).</summary>
+/// <summary>Création d'un code promo (back-office). MinimumSubtotal null = pas de seuil.</summary>
 public sealed record CreatePromoCodeRequest(
-       string Code, string Kind, decimal Value, DateTimeOffset? ExpiresAt, int? MaxUses);
+       string Code, string Kind, decimal Value, DateTimeOffset? ExpiresAt, int? MaxUses,
+       decimal? MinimumSubtotal = null);
 
 /// <summary>Activation/désactivation d'un code promo (back-office).</summary>
 public sealed record SetPromoActiveRequest(bool Active);

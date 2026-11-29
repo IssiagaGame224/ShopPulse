@@ -88,8 +88,12 @@ public class EfOrderService(ShopPulseDbContext db, EfProductService products,
               if (!string.IsNullOrWhiteSpace(cmd.PromoCode))
               {
                      var promo = await promos.FindUsableAsync(cmd.PromoCode, ct);
-                     if (promo is null || !await promos.TryConsumeAsync(promo.Code, ct))
-                            return OrderPlacement.Invalid("Code promo invalide, expiré ou épuisé.");
+                     // Éligibilité AU SOUS-TOTAL recalculé serveur (docs/37) — vérifiée
+                     // avant consommation, dans la transaction : un code sous le seuil
+                     // ne consomme jamais d'utilisation.
+                     if (promo is null || !promo.IsEligibleFor(subtotal)
+                            || !await promos.TryConsumeAsync(promo.Code, ct))
+                            return OrderPlacement.Invalid("Code promo invalide, expiré, épuisé ou sous le montant minimum.");
                      entity.PromoCode = promo.Code;
                      entity.Discount = PromoDiscount.Compute(promo.Kind, promo.Value, subtotal);
               }

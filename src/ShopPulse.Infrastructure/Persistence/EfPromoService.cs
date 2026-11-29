@@ -60,10 +60,11 @@ public class EfPromoService(ShopPulseDbContext db)
                      .Select(p => p.ToDomain())];
 
        /// <summary>Création : code normalisé en majuscules, unique ; pourcentage dans 1-100,
-       /// montant positif. Retourne (promo, null) ou (null, message d'erreur).</summary>
+       /// montant positif, seuil éventuel positif ou absent. Retourne (promo, null)
+       /// ou (null, message d'erreur).</summary>
        public async Task<(PromoCode? Promo, string? Error)> CreateAsync(
               string code, PromoKind kind, decimal value, DateTimeOffset? expiresAt, int? maxUses,
-              CancellationToken ct = default)
+              decimal? minimumSubtotal = null, CancellationToken ct = default)
        {
               var normalized = Normalize(code);
               if (normalized.Length is 0 or > 32)
@@ -74,13 +75,16 @@ public class EfPromoService(ShopPulseDbContext db)
                      return (null, "Le montant doit être positif.");
               if (maxUses is <= 0)
                      return (null, "Le nombre maximal d'utilisations doit être positif.");
+              if (minimumSubtotal is < 0)
+                     return (null, "Le montant minimum doit être positif ou absent.");
               if (await db.PromoCodes.AnyAsync(p => p.Code == normalized, ct))
                      return (null, $"Le code « {normalized} » existe déjà.");
 
               var entity = new PromoCodeEntity
               {
                      Code = normalized, Kind = kind, Value = value,
-                     ExpiresAt = expiresAt, MaxUses = maxUses, Active = true,
+                     ExpiresAt = expiresAt, MaxUses = maxUses, MinimumSubtotal = minimumSubtotal,
+                     Active = true,
               };
               db.PromoCodes.Add(entity);
               await db.SaveChangesAsync(ct);
