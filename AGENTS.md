@@ -127,13 +127,21 @@ fatal ;
 métrique d'upload en fichier séparé — son âge signale la panne ; règle
 `BackupUploadTooOld` ; restauration depuis la copie externe prouvée par
 comptages (203 produits / 274 commandes) ; piège : `-s3.port` requis, sinon
-SeaweedFS écoute 8333 — `docs/38`).
+SeaweedFS écoute 8333 — `docs/38`), **i18n des pages publiques** (catalogue,
+fiche produit, panier + îlots avis/stock/carte produit basculés sur
+`IStringLocalizer` — ~50 clés ×3 langues, fr strictement identique pour
+préserver les sélecteurs E2E, réutilisation des clés existantes, pluriels
+CLDR « N avis » ; **piège corrigé : OutputCache « catalog » variait sur
+Accept-Language mais la locale vit dans le préfixe (/fr /en /ar → PathBase) —
+/ar servait le français ; `SetVaryByValue(PathBase)` ; A11y étendu de 6 à 10
+chemins (fiche + panier en /en et /ar, RTL) ; Limite : messages d'erreur API
+et tunnel de commande non couverts — `docs/39`).
 
 Évolutions possibles (non faites) :
-backend de traces persistant, i18n des pages publiques
-catalogue/panier, cumul de codes promo, déploiement automatique vers un
-serveur, copie externe sur un hôte réellement distant (changer
-`MC_HOST_backup`).
+backend de traces persistant, i18n du tunnel de
+commande, i18n des messages d'erreur de l'API, cumul de codes promo,
+déploiement automatique vers un serveur, copie externe sur un hôte
+réellement distant (changer `MC_HOST_backup`).
 
 ## 2. Structure du dépôt
 
@@ -160,7 +168,7 @@ src/
   ShopPulse.UI/                # RCL design system : jetons CSS --sp-*, composants
                                # Atomic Design (Atoms/Molecules/Organisms/Templates),
                                # ressources i18n SharedResource.{fr,en,ar}.resx
-                               # (~100 clés, 102 en arabe — 6 formes de pluriel)
+                               # (~150 clés ×3 langues — 6 formes de pluriel en arabe)
   ShopPulse.Features.Catalog/  # RCLs métier (pages + composants + module DI) :
   ShopPulse.Features.Cart/     #   chaque feature enregistre SES services via
   ShopPulse.Features.Checkout/ #   XxxModule : IShopModule (frontières nettes,
@@ -184,7 +192,7 @@ tests/
                                  # Screenshots (à lancer via --filter Screenshots)
   ShopPulse.A11y/                # axe-core WCAG 2.2 AA : 6 chemins couvrant
                                  # fr/en/ar (RTL inclus)
-docs/                    # Chapitres 00 à 38 (un par étape), adr/, manuscrit/, images/
+docs/                    # Chapitres 00 à 39 (un par étape), adr/, manuscrit/, images/
 Livre/                   # Chapitres illustrés du livre + PDF final
 docker/keycloak/         # realm-shoppulse.json importé au démarrage
 docker/postgres/         # backup.sh (sauvegardes périodiques, service « backup »)

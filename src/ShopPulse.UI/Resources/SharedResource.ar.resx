@@ -290,4 +290,73 @@
   <data name="NoPromo" xml:space="preserve">
     <value>لا توجد رموز تخفيض.</value>
   </data>
+  <!-- الصفحات العامة للكتالوج والسلة (docs/39) -->
+  <data name="SearchLabel" xml:space="preserve"><value>بحث</value></data>
+  <data name="CategoryLabel" xml:space="preserve"><value>الفئة</value></data>
+  <data name="SortLabel" xml:space="preserve"><value>ترتيب حسب</value></data>
+  <data name="SortRelevance" xml:space="preserve"><value>الصلة</value></data>
+  <data name="SortPriceAsc" xml:space="preserve"><value>السعر: من الأقل إلى الأعلى</value></data>
+  <data name="SortPriceDesc" xml:space="preserve"><value>السعر: من الأعلى إلى الأقل</value></data>
+  <data name="SortNewest" xml:space="preserve"><value>الأحدث</value></data>
+  <data name="SortPromoFirst" xml:space="preserve"><value>العروض أولاً</value></data>
+  <data name="FilterAction" xml:space="preserve"><value>تصفية</value></data>
+  <data name="CatalogResults" xml:space="preserve"><value>{0} منتج(ات) — صفحة {1} / {2}</value></data>
+  <data name="ViewAction" xml:space="preserve"><value>عرض</value></data>
+  <data name="ProductGeneric" xml:space="preserve"><value>المنتج</value></data>
+  <data name="ProductMissingTitle" xml:space="preserve"><value>المنتج غير موجود</value></data>
+  <data name="ProductMissingHint" xml:space="preserve"><value>هذا المنتج غير موجود أو لم يعد متوفرًا.</value></data>
+  <data name="BackToCatalog" xml:space="preserve"><value>العودة إلى الكتالوج</value></data>
+  <data name="BreadcrumbLabel" xml:space="preserve"><value>مسار التنقل</value></data>
+  <data name="HomeLink" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="ProductSku" xml:space="preserve"><value>المرجع: {0}</value></data>
+  <data name="PricePromo" xml:space="preserve"><value>سعر التخفيض: </value></data>
+  <data name="PriceOld" xml:space="preserve"><value>السعر الأصلي: </value></data>
+  <data name="SpecsTitle" xml:space="preserve"><value>المواصفات</value></data>
+  <data name="RelatedTitle" xml:space="preserve"><value>في نفس الفئة</value></data>
+  <data name="LoadingProduct" xml:space="preserve"><value>جارٍ تحميل المنتج...</value></data>
+  <data name="ProductFallback" xml:space="preserve"><value>المنتج {0}</value></data>
+  <data name="UnitPriceSuffix" xml:space="preserve"><value>للوحدة</value></data>
+  <data name="DecreaseQty" xml:space="preserve"><value>تقليل الكمية</value></data>
+  <data name="IncreaseQty" xml:space="preserve"><value>زيادة الكمية</value></data>
+  <data name="RemoveAction" xml:space="preserve"><value>إزالة</value></data>
+  <data name="CartSummaryLabel" xml:space="preserve"><value>ملخص السلة</value></data>
+  <data name="FreeShippingHint" xml:space="preserve"><value>تبقّى {0} {1} للاستفادة من الشحن المجاني!</value></data>
+  <data name="PromoApplied" xml:space="preserve"><value>الرمز {0} مُطبَّق</value></data>
+  <data name="PromoBelowMinimum" xml:space="preserve"><value>هذا الرمز صالح ابتداءً من {0} € من الشراء — سيُطبَّق التخفيض عند بلوغ هذا المبلغ.</value></data>
+  <data name="PromoPlaceholder" xml:space="preserve"><value>مثال: BIENVENUE10</value></data>
+  <data name="ApplyAction" xml:space="preserve"><value>تطبيق</value></data>
+  <data name="PromoInvalid" xml:space="preserve"><value>رمز التخفيض غير صالح أو منتهٍ أو مستنفد.</value></data>
+  <data name="DiscountWithCode" xml:space="preserve"><value>التخفيض ({0})</value></data>
+  <data name="CheckoutAction" xml:space="preserve"><value>إتمام الطلب</value></data>
+  <data name="ClearCart" xml:space="preserve"><value>إفراغ السلة</value></data>
+  <data name="ReviewsTitle" xml:space="preserve"><value>آراء العملاء</value></data>
+  <data name="ReviewsEmpty" xml:space="preserve"><value>لا توجد آراء بعد — كن أول من يشارك رأيه.</value></data>
+  <data name="ReviewsCount.zero" xml:space="preserve"><value>{0} تقييم</value></data>
+  <data name="ReviewsCount.one" xml:space="preserve"><value>{0} تقييم</value></data>
+  <data name="ReviewsCount.two" xml:space="preserve"><value>{0} تقييمان</value></data>
+  <data name="ReviewsCount.few" xml:space="preserve"><value>{0} تقييمات</value></data>
+  <data name="ReviewsCount.many" xml:space="preserve"><value>{0} تقييمًا</value></data>
+  <data name="ReviewsCount.other" xml:space="preserve"><value>{0} تقييم</value></data>
+  <data name="YourReviewNew" xml:space="preserve"><value>رأيك</value></data>
+  <data name="YourReviewEdit" xml:space="preserve"><value>تعديل رأيك</value></data>
+  <data name="RatingGroupLabel" xml:space="preserve"><value>التقييم من 5</value></data>
+  <data name="StarSingular" xml:space="preserve"><value>{0} نجمة من 5</value></data>
+  <data name="StarPlural" xml:space="preserve"><value>{0} نجوم من 5</value></data>
+  <data name="CommentLabel" xml:space="preserve"><value>تعليقك</value></data>
+  <data name="CommentPlaceholder" xml:space="preserve"><value>ما رأيك في هذا المنتج؟</value></data>
+  <data name="CommentRequired" xml:space="preserve"><value>التعليق إلزامي.</value></data>
+  <data name="PublishReview" xml:space="preserve"><value>نشر رأيي</value></data>
+  <data name="Publishing" xml:space="preserve"><value>جارٍ الإرسال…</value></data>
+  <data name="ReviewLoginLink" xml:space="preserve"><value>سجّل الدخول</value></data>
+  <data name="ReviewLoginRest" xml:space="preserve"><value>لإبداء رأيك.</value></data>
+  <data name="YourReviewBadge" xml:space="preserve"><value>(رأيك)</value></data>
+  <data name="ReviewPublished" xml:space="preserve"><value>تم نشر رأيك.</value></data>
+  <data name="SessionExpired" xml:space="preserve"><value>انتهت صلاحية جلستك — سجّل الدخول من جديد.</value></data>
+  <data name="ReviewsLoading" xml:space="preserve"><value>جارٍ تحميل الآراء…</value></data>
+  <data name="ReviewsPageOf" xml:space="preserve"><value>الآراء: صفحة {0} من {1}.</value></data>
+  <data name="AvgRatingHidden" xml:space="preserve"><value>متوسط التقييم: {0} من 5،</value></data>
+  <data name="StockIn" xml:space="preserve"><value>{0} في المخزون</value></data>
+  <data name="StockOut" xml:space="preserve"><value>نفدت الكمية</value></data>
+  <data name="PromoFieldLabel" xml:space="preserve"><value>رمز التخفيض</value></data>
+  <data name="RatingValueLabel" xml:space="preserve"><value>التقييم: {0} من 5</value></data>
 </root>

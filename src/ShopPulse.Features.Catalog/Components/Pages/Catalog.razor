@@ -1,23 +1,26 @@
 @page "/catalog"
 @attribute [StreamRendering]
+@using Microsoft.Extensions.Localization
+@using ShopPulse.UI.Resources
 @inject QueryClient Query
 @inject IProductService Products
 @inject NavigationManager Nav
+@inject IStringLocalizer<SharedResource> L
 
-<PageTitle>Catalogue — ShopPulse</PageTitle>
-<h1>Catalogue</h1>
+<PageTitle>@L["CatalogTitle"] — ShopPulse</PageTitle>
+<h1>@L["CatalogTitle"]</h1>
 
 @* Fonctionne sans circuit : le formulaire est un simple GET, les filtres vivent dans l'URL *@
 <form method="get" role="search" class="filters">
        <div>
-              <label for="q">Recherche</label>
+              <label for="q">@L["SearchLabel"]</label>
               <input id="q" type="search" name="q" value="@Search" />
        </div>
 
        <div>
-              <label for="cat">Catégorie</label>
+              <label for="cat">@L["CategoryLabel"]</label>
               <select id="cat" name="category">
-                     <option value="">Toutes</option>
+                     <option value="">@L["FilterAll"]</option>
                      @foreach (var c in _categories)
                      {
                             <option value="@c" selected="@(c == Category)">@c</option>
@@ -25,16 +28,16 @@
               </select>
        </div>
        <div>
-              <label for="sort">Trier par</label>
+              <label for="sort">@L["SortLabel"]</label>
               <select id="sort" name="sort">
-                     <option value="" selected="@(Sort is null)">Pertinence</option>
-                     <option value="price-asc" selected="@(Sort == "price-asc")">Prix croissant</option>
-                     <option value="price-desc" selected="@(Sort == "price-desc")">Prix décroissant</option>
-                     <option value="newest" selected="@(Sort == "newest")">Nouveautés</option>
-                     <option value="promo" selected="@(Sort == "promo")">Promotions d'abord</option>
+                     <option value="" selected="@(Sort is null)">@L["SortRelevance"]</option>
+                     <option value="price-asc" selected="@(Sort == "price-asc")">@L["SortPriceAsc"]</option>
+                     <option value="price-desc" selected="@(Sort == "price-desc")">@L["SortPriceDesc"]</option>
+                     <option value="newest" selected="@(Sort == "newest")">@L["SortNewest"]</option>
+                     <option value="promo" selected="@(Sort == "promo")">@L["SortPromoFirst"]</option>
               </select>
        </div>
-       <button class="sp-btn sp-btn--primary">Filtrer</button>
+       <button class="sp-btn sp-btn--primary">@L["FilterAction"]</button>
 </form>
 
 @if (_items is null)
@@ -45,22 +48,22 @@
 }
 else
 {
-       <p class="results-count">@_total produit(s) — page @CurrentPage / @_pageCount</p>
+       <p class="results-count">@L["CatalogResults", _total, CurrentPage, _pageCount]</p>
        <div class="grid">
               @foreach (var (p, i) in _items.Select((p, i) => (p, i)))
               {
                      <ProductCard @key="p.Id" ImageUrl="@p.ImageUrl" Name="@p.Name"
                                           Price="@p.Price" OldPrice="@p.OldPrice" Stock="@p.Stock" Priority="@(i < 4)"
                                           AverageRating="@p.AverageRating" ReviewCount="@p.ReviewCount">
-                            <a href="/product/@p.Id">Voir</a>
+                            <a href="/product/@p.Id">@L["ViewAction"]</a>
                      </ProductCard>
               }
        </div>
 
-       <nav aria-label="Pagination">
-              @if (CurrentPage > 1) { <a href="@PageUrl(CurrentPage - 1)">← Précédent</a> }
-              <span>Page @CurrentPage / @_pageCount</span>
-              @if (CurrentPage < _pageCount) { <a href="@PageUrl(CurrentPage + 1)">Suivant →</a> }
+       <nav aria-label="@L["PaginationLabel"]">
+              @if (CurrentPage > 1) { <a href="@PageUrl(CurrentPage - 1)">@L["PrevPage"]</a> }
+              <span>@L["PageXofY", CurrentPage, _pageCount]</span>
+              @if (CurrentPage < _pageCount) { <a href="@PageUrl(CurrentPage + 1)">@L["NextPage"]</a> }
        </nav>
 }
 

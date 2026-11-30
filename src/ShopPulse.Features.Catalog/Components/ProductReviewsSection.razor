@@ -1,18 +1,22 @@
 @* Îlot interactif de la fiche produit : agrégat + page d'avis (chargée au
    prerender, donc présents dans le HTML statique ; pagination en boutons,
    docs/36) et formulaire de soumission pour les clients connectés. Un second
-   envoi remplace l'avis existant (upsert côté API). La page hôte (ProductDetail)
-   reste en français comme le reste du catalogue — voir la Limite i18n dans docs/28. *@
+   envoi remplace l'avis existant (upsert côté API). Localisé via
+   IStringLocalizer (docs/39) — Limite : les messages d'erreur de l'API
+   restent en français (chaînes serveur). *@
+@using Microsoft.Extensions.Localization
+@using ShopPulse.UI.Resources
 @inject IReviewService Reviews
 @inject AuthenticationStateProvider AuthProvider
 @inject ILiveAnnouncer Announcer
+@inject IStringLocalizer<SharedResource> L
 
 <section class="reviews" aria-labelledby="reviews-title">
-       <h2 id="reviews-title">Avis clients</h2>
+       <h2 id="reviews-title">@L["ReviewsTitle"]</h2>
 
        @if (_data is null)
        {
-              <p><em>Chargement des avis…</em></p>
+              <p><em>@L["ReviewsLoading"]</em></p>
        }
        else
        {
@@ -21,11 +25,11 @@
                      {
                             <span class="stars" aria-hidden="true">@Stars(_data.Rating.Average)</span>
                             <strong>@_data.Rating.Average.ToString("0.0")/5</strong>
-                            <span>(@_data.Rating.Count avis)</span>
+                            <span>(@L.Plural("ReviewsCount", _data.Rating.Count))</span>
                      }
                      else
                      {
-                            <span>Aucun avis pour le moment — soyez le premier à donner votre avis.</span>
+                            <span>@L["ReviewsEmpty"]</span>
                      }
               </p>
 
@@ -33,8 +37,8 @@
               {
                      <form class="review-form" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
                             <fieldset>
-                                   <legend>@(_ownReview is null ? "Votre avis" : "Modifier votre avis")</legend>
-                                   <div class="review-rating" role="radiogroup" aria-label="Note sur 5">
+                                   <legend>@(_ownReview is null ? L["YourReviewNew"] : L["YourReviewEdit"])</legend>
+                                   <div class="review-rating" role="radiogroup" aria-label="@L["RatingGroupLabel"]">
                                           @for (var i = 1; i <= 5; i++)
                                           {
                                                  var value = i;
@@ -43,26 +47,28 @@
                                                                checked="@(_rating == value)"
                                                                @onchange="() => _rating = value" />
                                                         <span aria-hidden="true">@(value <= _rating ? "★" : "☆")</span>
-                                                        <span class="visually-hidden">@value étoile@(value > 1 ? "s" : "") sur 5</span>
+                                                        <span class="visually-hidden">
+                                                               @(value > 1 ? L["StarPlural", value] : L["StarSingular", value])
+                                                        </span>
                                                  </label>
                                           }
                                    </div>
-                                   <label for="review-comment">Votre commentaire</label>
+                                   <label for="review-comment">@L["CommentLabel"]</label>
                                    <textarea id="review-comment" @bind="_comment" maxlength="1000" rows="4"
-                                             placeholder="Qu'avez-vous pensé de ce produit ?"></textarea>
+                                             placeholder="@L["CommentPlaceholder"]"></textarea>
                                    @if (_error is not null)
                                    {
                                           <p role="alert" class="review-error">@_error</p>
                                    }
                                    <button type="submit" class="sp-btn sp-btn--primary" disabled="@_submitting">
-                                          @(_submitting ? "Envoi…" : "Publier mon avis")
+                                          @(_submitting ? L["Publishing"] : L["PublishReview"])
                                    </button>
                             </fieldset>
                      </form>
               }
               else
               {
-                     <p><a href="/account">Connectez-vous</a> pour laisser un avis.</p>
+                     <p><a href="/account">@L["ReviewLoginLink"]</a> @L["ReviewLoginRest"]</p>
               }
 
               @if (_data.Reviews.Count > 0)
@@ -72,12 +78,12 @@
                             {
                                    <li @key="review.Id">
                                           <p class="review-meta">
-                                                 <span class="stars" aria-label="Note : @review.Rating sur 5">@Stars(review.Rating)</span>
+                                                 <span class="stars" aria-label="@L["RatingValueLabel", review.Rating]">@Stars(review.Rating)</span>
                                                  <strong>@review.AuthorName</strong>
                                                  <span>— @review.CreatedAt.ToString("d")</span>
                                                  @if (review.AuthorName == _userName)
                                                  {
-                                                        <span class="review-own">(votre avis)</span>
+                                                        <span class="review-own">@L["YourReviewBadge"]</span>
                                                  }
                                           </p>
                                           <p>@review.Comment</p>
@@ -91,15 +97,15 @@
                  la query string reste réservée au catalogue. *@
               @if (TotalPages > 1)
               {
-                     <nav class="review-pager" aria-label="Pagination des avis">
+                     <nav class="review-pager" aria-label="@L["PaginationLabel"]">
                             @if (_page > 1)
                             {
-                                   <button type="button" class="sp-btn" @onclick="() => AllerALaPageAsync(_page - 1)">← Précédent</button>
+                                   <button type="button" class="sp-btn" @onclick="() => AllerALaPageAsync(_page - 1)">@L["PrevPage"]</button>
                             }
-                            <span aria-live="polite">Page @_page / @TotalPages</span>
+                            <span aria-live="polite">@L["PageXofY", _page, TotalPages]</span>
                             @if (_page < TotalPages)
                             {
-                                   <button type="button" class="sp-btn" @onclick="() => AllerALaPageAsync(_page + 1)">Suivant →</button>
+                                   <button type="button" class="sp-btn" @onclick="() => AllerALaPageAsync(_page + 1)">@L["NextPage"]</button>
                             }
                      </nav>
               }
@@ -144,7 +150,7 @@
        {
               _page = page;
               await ChargerAsync();
-              Announcer.Announce($"Avis : page {page} sur {TotalPages}.");
+              Announcer.Announce(L["ReviewsPageOf", page, TotalPages]);
        }
 
        private async Task SubmitAsync()
@@ -153,7 +159,7 @@
               _error = null;
               if (string.IsNullOrWhiteSpace(_comment))
               {
-                     _error = "Le commentaire est obligatoire.";
+                     _error = L["CommentRequired"];
                      return;
               }
               _submitting = true;
@@ -164,16 +170,16 @@
                             case ReviewSubmitResult.Ok:
                                    _page = 1;            // l'avis publié est le plus récent : il est sur la page 1
                                    await ChargerAsync(); // la liste et la moyenne reflètent l'avis
-                                   Announcer.Announce("Votre avis a été publié.");
+                                   Announcer.Announce(L["ReviewPublished"]);
                                    break;
                             case ReviewSubmitResult.Unauthorized:
-                                   _error = "Votre session a expiré — reconnectez-vous.";
+                                   _error = L["SessionExpired"];
                                    break;
                             case ReviewSubmitResult.Invalid invalid:
-                                   _error = invalid.Message;
+                                   _error = invalid.Message;   // message serveur — Limite : non localisé
                                    break;
                             case ReviewSubmitResult.Failed failed:
-                                   _error = failed.Message;
+                                   _error = failed.Message;    // idem
                                    break;
                      }
               }
