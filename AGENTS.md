@@ -133,7 +133,9 @@ fiche produit, panier + îlots avis/stock/carte produit basculés sur
 préserver les sélecteurs E2E, réutilisation des clés existantes, pluriels
 CLDR « N avis » ; **piège corrigé : OutputCache « catalog » variait sur
 Accept-Language mais la locale vit dans le préfixe (/fr /en /ar → PathBase) —
-/ar servait le français ; `SetVaryByValue(PathBase)` ; A11y étendu de 6 à 10
+/ar servait le français ; `VaryByValue(PathBase)` (API .NET 7 — l'extension
+`SetVaryByValue` compile sur SDK local 10.0.102 mais pas sur la CI : compiler
+à deux contre des SDK patchés différents) ; A11y étendu de 6 à 10
 chemins (fiche + panier en /en et /ar, RTL) ; Limite : messages d'erreur API
 et tunnel de commande non couverts — `docs/39`).
 
