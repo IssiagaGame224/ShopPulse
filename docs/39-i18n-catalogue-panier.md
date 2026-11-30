@@ -40,13 +40,19 @@ pas dans cet en-tête. Invisible avant cette évolution (le contenu du catalogue
 première requête servait sa langue à tous les préfixes. L'A11y ne l'a pas vu
 non plus (axe teste la structure, pas la langue).
 
-Correction : `SetVaryByValue(http => http.Request.PathBase.Value ?? "")` —
-le PathBase entre dans les clés de cache. Preuve : trois requêtes
+Correction : `VaryByValue(http => new KeyValuePair<string,string>("locale",
+PathBase))` — le PathBase entre dans les clés de cache. Preuve : trois requêtes
 fr/en/ar **séquentielles** rendent chacune la bonne langue.
 
 > **Piège** : toute mise en cache d'une page localisée doit faire varier la
 > clé sur la locale RÉELLEMENT utilisée pour le rendu — vérifier par trois
 > requêtes consécutives, pas par une seule.
+
+> **Piège 2 (alignement SDK)** : `SetVaryByValue` (extension récente) compile
+> en SDK 10.0.102 local mais pas sur la CI (SDK « 10.0.x » plus ancien) —
+> **compile à deux contre des SDK patchés différents**. Retenir
+> `VaryByValue(Func<HttpContext, KeyValuePair<string,string>>)`, méthode stable
+> depuis .NET 7.
 
 ## Vérification
 

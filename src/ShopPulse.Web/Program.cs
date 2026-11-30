@@ -205,7 +205,11 @@ builder.Services.AddOutputCache(o =>
               .Expire(TimeSpan.FromMinutes(2))
               .SetVaryByQuery("category", "page", "q")
               .SetVaryByHeader("Accept-Language")
-              .SetVaryByValue(http => http.Request.PathBase.Value ?? "")
+              // VaryByValue (méthode de .NET 7+ : Func<HttpContext, KeyValuePair>) —
+              // le préfixe Set* des extensions plus récentes divergeait entre SDK
+              // patchés (local 10.0.102 OK, CI KO), donc API stable uniquement.
+              .VaryByValue(http => new KeyValuePair<string, string>(
+                     "locale", http.Request.PathBase.Value ?? ""))
               .Tag("catalog"));
 });
 
