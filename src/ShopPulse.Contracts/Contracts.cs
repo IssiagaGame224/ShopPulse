@@ -27,6 +27,19 @@ public sealed record DecrementStockRequest(int ProductId, int Quantity);
 /// l'auteur est déduit du jeton, jamais fourni par le client.</summary>
 public sealed record UpsertReviewRequest(int Rating, string Comment);
 
+/// <summary>Inscription d'un compte client (docs/41) : l'API crée le compte dans
+/// Keycloak (Admin API) — vérification d'email obligatoire avant usage complet.
+/// Prénom/nom requis : Keycloak 26 refuse le login d'un profil incomplet
+/// (« Account is not fully set up »).</summary>
+public sealed record RegisterAccountRequest(
+       string Username, string Email, string Password, string FirstName, string LastName);
+
+/// <summary>Activation/désactivation d'un compte (back-office, docs/41).</summary>
+public sealed record SetUserEnabledRequest(bool Enabled);
+
+/// <summary>Attribution/retrait du rôle stock-manager (back-office, docs/41).</summary>
+public sealed record SetStockManagerRequest(bool Granted);
+
 /// <summary>Changement de statut d'une commande (back-office) : « Pending », « Paid »,
 /// « Shipped » ou « Cancelled » (chaîne pour garder Contracts sans dépendance Domain).</summary>
 public sealed record SetOrderStatusRequest(string Status);

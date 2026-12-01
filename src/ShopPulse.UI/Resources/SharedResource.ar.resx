@@ -359,4 +359,26 @@
   <data name="StockOut" xml:space="preserve"><value>نفدت الكمية</value></data>
   <data name="PromoFieldLabel" xml:space="preserve"><value>رمز التخفيض</value></data>
   <data name="RatingValueLabel" xml:space="preserve"><value>التقييم: {0} من 5</value></data>
+  <!-- الحسابات : التسجيل والإدارة (docs/41) -->
+  <data name="RegisterLink" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="RegisterTitle" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="RegisterFirstName" xml:space="preserve"><value>الاسم</value></data>
+  <data name="RegisterLastName" xml:space="preserve"><value>اللقب</value></data>
+  <data name="RegisterUsername" xml:space="preserve"><value>اسم المستخدم</value></data>
+  <data name="RegisterEmail" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="RegisterPassword" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="RegisterPasswordHint" xml:space="preserve"><value>8 أحرف على الأقل</value></data>
+  <data name="RegisterSubmit" xml:space="preserve"><value>إنشاء حسابي</value></data>
+  <data name="Registering" xml:space="preserve"><value>جارٍ الإنشاء…</value></data>
+  <data name="RegisterSuccess" xml:space="preserve"><value>تم إنشاء الحساب — راجع بريدك الإلكتروني للتحقق منه قبل تسجيل الدخول.</value></data>
+  <data name="RegisterLoginLink" xml:space="preserve"><value>لديك حساب؟ سجّل الدخول</value></data>
+  <data name="AdminUsersTitle" xml:space="preserve"><value>الحسابات</value></data>
+  <data name="UsersSearchAction" xml:space="preserve"><value>بحث</value></data>
+  <data name="UsersSearchPlaceholder" xml:space="preserve"><value>ابحث باسم مستخدم أو بريد إلكتروني</value></data>
+  <data name="ColEmail" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="ColEmailVerified" xml:space="preserve"><value>البريد مؤكد</value></data>
+  <data name="ColRegistered" xml:space="preserve"><value>تاريخ التسجيل</value></data>
+  <data name="ColStockManager" xml:space="preserve"><value>مدير</value></data>
+  <data name="UserNotFound" xml:space="preserve"><value>لا توجد حسابات.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>فشل التعديل.</value></data>
 </root>

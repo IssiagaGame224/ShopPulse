@@ -34,6 +34,26 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "shoppulse-admin",
+      "name": "ShopPulse Admin (service)",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-secret-admin-shoppulse",
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [],
+      "webOrigins": [],
+      "defaultClientScopes": [
+        "basic",
+        "service_account",
+        "roles",
+        "kc-admin-api"
+      ]
     }
   ],
   "roles": {
@@ -79,7 +99,27 @@
       "realmRoles": [
         "default-roles-shoppulse"
       ]
+    },
+    {
+      "username": "service-account-shoppulse-admin",
+      "enabled": true,
+      "serviceAccountClientId": "shoppulse-admin",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "view-realm"
+        ]
+      }
     }
   ],
-  "accessTokenLifespan": 1800
+  "accessTokenLifespan": 1800,
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "boutique@shoppulse.local",
+    "fromDisplayName": "ShopPulse",
+    "starttls": "false",
+    "auth": ""
+  }
 }

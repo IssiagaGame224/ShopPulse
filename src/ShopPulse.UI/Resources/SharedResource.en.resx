@@ -352,4 +352,26 @@
   <data name="StockOut" xml:space="preserve"><value>Out of stock</value></data>
   <data name="PromoFieldLabel" xml:space="preserve"><value>Promo code</value></data>
   <data name="RatingValueLabel" xml:space="preserve"><value>Rating: {0} out of 5</value></data>
+  <!-- Accounts: registration + management (docs/41) -->
+  <data name="RegisterLink" xml:space="preserve"><value>Create an account</value></data>
+  <data name="RegisterTitle" xml:space="preserve"><value>Create an account</value></data>
+  <data name="RegisterFirstName" xml:space="preserve"><value>First name</value></data>
+  <data name="RegisterLastName" xml:space="preserve"><value>Last name</value></data>
+  <data name="RegisterUsername" xml:space="preserve"><value>Username</value></data>
+  <data name="RegisterEmail" xml:space="preserve"><value>Email address</value></data>
+  <data name="RegisterPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="RegisterPasswordHint" xml:space="preserve"><value>At least 8 characters</value></data>
+  <data name="RegisterSubmit" xml:space="preserve"><value>Create my account</value></data>
+  <data name="Registering" xml:space="preserve"><value>Creating…</value></data>
+  <data name="RegisterSuccess" xml:space="preserve"><value>Account created — check your emails to verify it before signing in.</value></data>
+  <data name="RegisterLoginLink" xml:space="preserve"><value>Already have an account? Sign in</value></data>
+  <data name="AdminUsersTitle" xml:space="preserve"><value>Accounts</value></data>
+  <data name="UsersSearchAction" xml:space="preserve"><value>Search</value></data>
+  <data name="UsersSearchPlaceholder" xml:space="preserve"><value>Search a username or email</value></data>
+  <data name="ColEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="ColEmailVerified" xml:space="preserve"><value>Email verified</value></data>
+  <data name="ColRegistered" xml:space="preserve"><value>Registered</value></data>
+  <data name="ColStockManager" xml:space="preserve"><value>Admin</value></data>
+  <data name="UserNotFound" xml:space="preserve"><value>No accounts found.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>The change failed.</value></data>
 </root>

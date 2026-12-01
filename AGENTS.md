@@ -148,7 +148,18 @@ uniquement sur la cible simulée (binds résolus côté démon — une vraie cib
 déploie tout) ; workflow `deploy-test.yml` en workflow_dispatch (cible locale
 hors CI) rejouant la procédure locale prouvée ; preuve : deux piles actives
 côte à côte, boutique test servie sur :15026 depuis l'image GHCR —
-`docs/40`).
+`docs/40`), **comptes clients** (inscription en libre-service par formulaire
+intégré → `POST /api/account/register` → création Keycloak Admin API
+(client `shoppulse-admin` par service account) + vérification d'email
+obligatoire (requiredAction VERIFY_EMAIL — le login est refusé tant que
+l'email n'est pas vérifié, testé) + email immédiat (SMTP Mailpit) ;
+back-office `/admin/users` : recherche, activer/désactiver, rôle
+stock-manager ; pièges Keycloak 26 consignés : audience `kc-admin-api`
+obligatoire depuis 26.8.2 (401 « Expected audience not available » sans ce
+scope — issue #54885), `view-realm` requis pour lire les rôles, profil
+SANS prénom/nom = « Account is not fully set up » (mystère de docs/36 enfin
+expliqué) ; tests : Api 22/22 + E2E navigateur avec email Mailpit —
+`docs/41`).
 
 Évolutions possibles (non faites) :
 backend de traces persistant, i18n du tunnel de
@@ -205,7 +216,7 @@ tests/
                                  # Screenshots (à lancer via --filter Screenshots)
   ShopPulse.A11y/                # axe-core WCAG 2.2 AA : 6 chemins couvrant
                                  # fr/en/ar (RTL inclus)
-docs/                    # Chapitres 00 à 40 (un par étape), adr/, manuscrit/, images/
+docs/                    # Chapitres 00 à 41 (un par étape), adr/, manuscrit/, images/
 Livre/                   # Chapitres illustrés du livre + PDF final
 docker/keycloak/         # realm-shoppulse.json importé au démarrage
 docker/postgres/         # backup.sh (sauvegardes périodiques, service « backup »)

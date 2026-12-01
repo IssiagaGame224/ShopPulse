@@ -1,0 +1,90 @@
+@page "/register"
+@rendermode InteractiveServer
+@using Microsoft.Extensions.Localization
+@using ShopPulse.UI.Resources
+@inject IAccountRegistrationService Accounts
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["RegisterTitle"] — ShopPulse</PageTitle>
+<h1>@L["RegisterTitle"]</h1>
+
+@if (_done)
+{
+       @* Le compte existe côté Keycloak ; l'email de vérification est parti (Mailpit en dev). *@
+       <p role="status" class="register-success">@L["RegisterSuccess"]</p>
+       <p><a href="/login">@L["RegisterLoginLink"]</a></p>
+}
+else
+{
+       <form class="register-form" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+              <label for="reg-firstname">@L["RegisterFirstName"]</label>
+              <input id="reg-firstname" type="text" @bind="_firstName" maxlength="100" autocomplete="given-name" />
+
+              <label for="reg-lastname">@L["RegisterLastName"]</label>
+              <input id="reg-lastname" type="text" @bind="_lastName" maxlength="100" autocomplete="family-name" />
+
+              <label for="reg-username">@L["RegisterUsername"]</label>
+              <input id="reg-username" type="text" @bind="_username" maxlength="32" autocomplete="username" />
+
+              <label for="reg-email">@L["RegisterEmail"]</label>
+              <input id="reg-email" type="email" @bind="_email" maxlength="254" autocomplete="email" />
+
+              <label for="reg-password">@L["RegisterPassword"]</label>
+              <input id="reg-password" type="password" @bind="_password" minlength="8"
+                     autocomplete="new-password" aria-describedby="reg-password-hint" />
+              <p id="reg-password-hint" class="field-hint">@L["RegisterPasswordHint"]</p>
+
+              @if (_error is not null)
+              {
+                     <p role="alert" class="promo-error">@_error</p>
+              }
+              <button type="submit" class="sp-btn sp-btn--primary" disabled="@_submitting">
+                     @(_submitting ? L["Registering"] : L["RegisterSubmit"])
+              </button>
+       </form>
+       <p><a href="/login">@L["RegisterLoginLink"]</a></p>
+}
+
+@code {
+       private string _firstName = "";
+       private string _lastName = "";
+       private string _username = "";
+       private string _email = "";
+       private string _password = "";
+       private bool _submitting;
+       private bool _done;
+       private string? _error;
+
+       private async Task SubmitAsync()
+       {
+              if (_submitting) return;
+              _error = null;
+              _submitting = true;
+              try
+              {
+                     switch (await Accounts.RegisterAsync(
+                            _username.Trim(), _email.Trim(), _password, _firstName.Trim(), _lastName.Trim()))
+                     {
+                            case RegistrationResult.Ok:
+                                   _done = true;
+                                   break;
+                            case RegistrationResult.Invalid invalid:
+                                   // Les messages du serveur sont en français (Limite : API non i18n) —
+                                   // les deux cas de conflit ont leur clé locale.
+                                   _error = invalid.Message.Contains("pseudo", StringComparison.OrdinalIgnoreCase)
+                                          ? L["RegisterUsernameTaken"]
+                                          : invalid.Message.Contains("email", StringComparison.OrdinalIgnoreCase)
+                                                 ? L["RegisterEmailTaken"]
+                                                 : invalid.Message;
+                                   break;
+                            case RegistrationResult.Failed failed:
+                                   _error = failed.Message;
+                                   break;
+                     }
+              }
+              finally
+              {
+                     _submitting = false;
+              }
+       }
+}

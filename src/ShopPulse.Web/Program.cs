@@ -190,6 +190,9 @@ builder.Services.AddScoped<IProductAdmin>(sp => sp.GetRequiredService<AdminApiCl
 builder.Services.AddScoped<IStoreConfigProvider, StoreConfigApiClient>();   // livraison/TVA (API)
 builder.Services.AddScoped<IReviewService, ReviewApiClient>(); // avis clients (API, jeton propagé)
 builder.Services.AddScoped<IPromoService, PromoApiClient>();   // codes promo (API)
+builder.Services.AddScoped<UserAccountApiClient>();            // comptes : inscription + gestion (docs/41)
+builder.Services.AddScoped<IAccountRegistrationService>(sp => sp.GetRequiredService<UserAccountApiClient>());
+builder.Services.AddScoped<IUserAdminService>(sp => sp.GetRequiredService<UserAccountApiClient>());
 builder.Services.AddSingleton<HtmlSanitizerService>();         // MarkupString n'est utilisé qu'avec lui
 builder.Services.AddSingleton<CatalogNotifier>();   // bus sans état : SEUL Singleton métier
 builder.Services.AddScoped<IFavoriteService, InMemoryFavoriteService>();

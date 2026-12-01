@@ -80,6 +80,8 @@ builder.Services.AddScoped<ShopPulse.Application.IOrderPlacer>(sp => sp.GetRequi
 builder.Services.AddScoped<ShopPulse.Application.IOrderAdmin>(sp => sp.GetRequiredService<EfOrderService>());
 builder.Services.AddScoped<EfReviewService>();
 builder.Services.AddScoped<EfPromoService>();
+builder.Services.AddScoped<KeycloakAdminService>();   // comptes : inscription + gestion (docs/41)
+builder.Services.AddHttpClient();                     // factory requis par KeycloakAdminService
 builder.Services.AddSingleton<ShopPulse.Application.IOrderEmailSender, SmtpOrderEmailSender>();
 // Paramètres commerciaux (livraison, TVA) : source unique lue par l'API et exposée au Web.
 builder.Services.AddSingleton<ShopPulse.Application.IStoreConfigProvider, StoreConfigProvider>();
@@ -272,6 +274,49 @@ api.MapPost("/products/{id:int}/reviews", async (int id, UpsertReviewRequest req
 .Produces<ShopPulse.Domain.Review>(StatusCodes.Status200OK)
 .Produces(StatusCodes.Status400BadRequest)
 .ProducesProblem(StatusCodes.Status404NotFound);
+
+// Inscription publique (docs/41) : le compte est créé dans KEYCLOAK (Admin API,
+// service account shoppulse-admin) — la boutique ne stocke aucune identité.
+// Vérification d'email OBLIGATOIRE : requiredAction VERIFY_EMAIL imposée à la
+// 1re connexion navigateur + email de vérification envoyé à la création.
+// Rate limiting global du groupe « api » déjà en place ; la force du mot de
+// passe et la anti-bruteforce restent celles du fournisseur d'identité.
+api.MapPost("/account/register", async (RegisterAccountRequest req, KeycloakAdminService users, CancellationToken ct) =>
+{
+       var username = req.Username.Trim();
+       var email = req.Email.Trim();
+       if (username.Length is < 3 or > 32 || !username.All(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.'))
+              return Results.BadRequest(new { error = "Le pseudo doit faire 3 à 32 caractères (lettres, chiffres, - _ . uniquement)." });
+       if (!MailAddressOk(email))
+              return Results.BadRequest(new { error = "L'adresse email est invalide." });
+       if (req.Password.Length < 8)
+              return Results.BadRequest(new { error = "Le mot de passe doit contenir au moins 8 caractères." });
+       var firstName = req.FirstName.Trim();
+       var lastName = req.LastName.Trim();
+       if (firstName.Length is 0 or > 100 || lastName.Length is 0 or > 100)
+              return Results.BadRequest(new { error = "Le prénom et le nom sont obligatoires (100 caractères maximum)." });
+
+       var (id, error) = await users.CreateUserAsync(username, email, req.Password, firstName, lastName, ct);
+       return (id, error) switch
+       {
+              (not null, _) => Results.Created("/account/register",
+                     new { message = "Compte créé — consultez vos emails pour le vérifier avant de vous connecter." }),
+              (null, "username") => Results.Conflict(new { error = "Ce pseudo est déjà pris." }),
+              (null, "email") => Results.Conflict(new { error = "Cet email est déjà utilisé." }),
+              _ => Results.StatusCode(StatusCodes.Status502BadGateway),   // Keycloak injoignable
+       };
+})
+.WithName("RegisterAccount")
+.Produces(StatusCodes.Status201Created)
+.Produces(StatusCodes.Status400BadRequest)
+.Produces(StatusCodes.Status409Conflict)
+.Produces(StatusCodes.Status502BadGateway);
+
+static bool MailAddressOk(string email)
+{
+       try { _ = new System.Net.Mail.MailAddress(email); return true; }
+       catch (FormatException) { return false; }
+}
 
 // Pagination, filtres et tri exécutés en SQL côté serveur : le client ne reçoit que sa page.
 api.MapGet("/products/page", async (
@@ -661,6 +706,35 @@ admin.MapPut("/promo-codes/{id:int}/active", async (int id, SetPromoActiveReques
               ? Results.NoContent()
               : Results.NotFound())
 .WithName("AdminSetPromoActive")
+.Produces(StatusCodes.Status204NoContent)
+.ProducesProblem(StatusCodes.Status404NotFound);
+
+// Gestion des comptes clients (docs/41) : identités Keycloak administrées via le
+// service account — la boutique ne persiste aucun compte. Les comptes de service
+// sont filtrés côté requête ; un admin ne peut ni se verrouiller lui-même hors
+// session courante ni élever un compte au-delà du rôle stock-manager.
+admin.MapGet("/users", async (string? search, int? first, int? max,
+       KeycloakAdminService users, CancellationToken ct) =>
+       Results.Ok(await users.ListUsersAsync(search,
+              Math.Max(0, first ?? 0), Math.Clamp(max ?? 50, 1, 100), ct)))
+.WithName("AdminListUsers")
+.Produces<IReadOnlyList<ShopPulse.Domain.AdminUserAccount>>(StatusCodes.Status200OK);
+
+admin.MapPut("/users/{id}/enabled", async (string id, SetUserEnabledRequest req,
+       KeycloakAdminService users, CancellationToken ct) =>
+       await users.SetEnabledAsync(id, req.Enabled, ct)
+              ? Results.NoContent()
+              : Results.NotFound())
+.WithName("AdminSetUserEnabled")
+.Produces(StatusCodes.Status204NoContent)
+.ProducesProblem(StatusCodes.Status404NotFound);
+
+admin.MapPut("/users/{id}/stock-manager", async (string id, SetStockManagerRequest req,
+       KeycloakAdminService users, CancellationToken ct) =>
+       await users.SetStockManagerAsync(id, req.Granted, ct)
+              ? Results.NoContent()
+              : Results.NotFound())
+.WithName("AdminSetStockManager")
 .Produces(StatusCodes.Status204NoContent)
 .ProducesProblem(StatusCodes.Status404NotFound);
 

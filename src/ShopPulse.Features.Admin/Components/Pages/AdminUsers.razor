@@ -1,0 +1,135 @@
+@page "/admin/users"
+@rendermode InteractiveServer
+@attribute [Authorize(Policy = "CanManageStock")]
+@using Microsoft.Extensions.Localization
+@using ShopPulse.UI.Resources
+@inject IUserAdminService Users
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["AdminUsersTitle"] — ShopPulse</PageTitle>
+<h1>@L["AdminUsersTitle"]</h1>
+
+<nav aria-label="@L["BackOffice"]">
+       <a href="/admin/orders">@L["AdminOrdersTitle"]</a> · <a href="/admin/products">@L["AdminProductsTitle"]</a> · <a href="/admin/reviews">@L["AdminReviewsTitle"]</a> · <a href="/admin/promo-codes">@L["AdminPromoTitle"]</a> · <a href="/admin/users" aria-current="page">@L["AdminUsersTitle"]</a>
+</nav>
+
+<form class="filters" @onsubmit="RechercherAsync" @onsubmit:preventDefault role="search">
+       <div>
+              <label for="users-search">@L["SearchLabel"]</label>
+              <input id="users-search" type="search" @bind="_search" placeholder="@L["UsersSearchPlaceholder"]" />
+       </div>
+       <button class="sp-btn sp-btn--primary" disabled="@_loading">@L["UsersSearchAction"]</button>
+</form>
+
+@if (_accounts is null)
+{
+       <p aria-busy="true">@L["Loading"]</p>
+}
+else if (_accounts.Count == 0)
+{
+       <p>@L["UserNotFound"]</p>
+}
+else
+{
+       <div class="table-scroll" role="region" aria-label="Tableau — défilement horizontal" tabindex="0">
+       <table>
+              <thead>
+                     <tr>
+                            <th>@L["RegisterUsername"]</th><th>@L["ColEmail"]</th>
+                            <th>@L["ColRegistered"]</th><th>@L["ColEmailVerified"]</th>
+                            <th>@L["ColActive"]</th><th>@L["ColStockManager"]</th>
+                     </tr>
+              </thead>
+              <tbody>
+                     @foreach (var u in _accounts)
+                     {
+                            <tr @key="u.Id">
+                                   <td><strong>@u.Username</strong></td>
+                                   <td>@u.Email</td>
+                                   <td>@u.CreatedAt.ToString("d")</td>
+                                   <td>@(u.EmailVerified ? "✔" : "—")</td>
+                                   <td>
+                                          @* Activer/désactiver : un compte désactivé ne peut plus se connecter. *@
+                                          <button type="button" @onclick="() => BasculerActivationAsync(u)"
+                                                        disabled="@_saving" aria-pressed="@(u.Enabled ? "true" : "false")">
+                                                 @(u.Enabled ? L["DeactivateAction"] : L["ActivateAction"])
+                                          </button>
+                                   </td>
+                                   <td>
+                                          @* Attribution du rôle stock-manager : promouvoir/rétrograder un admin. *@
+                                          <input type="checkbox" checked="@u.StockManager"
+                                                        disabled="@_saving" aria-label="@L["ColStockManager"] — @u.Username"
+                                                        @onchange="e => BasculerRoleAsync(u, e.Value is true)" />
+                                   </td>
+                            </tr>
+                     }
+              </tbody>
+       </table>
+       </div>
+}
+@if (_error is not null)
+{
+       <p role="alert" class="promo-error">@_error</p>
+}
+
+@code {
+       private IReadOnlyList<AdminUserAccount>? _accounts;
+       private string _search = "";
+       private string? _error;
+       private bool _loading;
+       private bool _saving;
+
+       protected override async Task OnInitializedAsync() => await ChargerAsync();
+
+       private async Task RechercherAsync()
+       {
+              _error = null;
+              await ChargerAsync();
+       }
+
+       private async Task ChargerAsync()
+       {
+              _loading = true;
+              try
+              {
+                     _accounts = await Users.ListAsync(string.IsNullOrWhiteSpace(_search) ? null : _search.Trim());
+              }
+              finally
+              {
+                     _loading = false;
+              }
+       }
+
+       private async Task BasculerActivationAsync(AdminUserAccount u)
+       {
+              await AppliquerAsync(() => Users.SetEnabledAsync(u.Id, !u.Enabled),
+                     u with { Enabled = !u.Enabled });
+       }
+
+       private async Task BasculerRoleAsync(AdminUserAccount u, bool accorde)
+       {
+              await AppliquerAsync(() => Users.SetStockManagerAsync(u.Id, accorde),
+                     u with { StockManager = accorde });
+       }
+
+       /// <summary>Applique la mutation, puis ne met à jour l'état local qu'en
+       /// cas de succès — l'interface reflète la réalité, pas l'intention.</summary>
+       private async Task AppliquerAsync(Func<Task<bool>> action, AdminUserAccount attendu)
+       {
+              _error = null;
+              _saving = true;
+              try
+              {
+                     if (!await action())
+                     {
+                            _error = L["SaveFailed"];
+                            return;
+                     }
+                     _accounts = [.. (_accounts ?? []).Select(a => a.Id == attendu.Id ? attendu : a)];
+              }
+              finally
+              {
+                     _saving = false;
+              }
+       }
+}
