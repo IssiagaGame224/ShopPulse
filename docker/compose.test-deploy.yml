@@ -1,0 +1,45 @@
+# Surcharge de déploiement de TEST (chapitre docs/40) — utilisée UNIQUEMENT avec
+# le projet « shoppulse-test » (serveur de test), jamais sur la pile de dev.
+#
+#   docker compose -p shoppulse-test -f docker-compose.yml \
+#     -f docker/compose.images-override.yml -f docker/compose.test-deploy.yml up -d
+#
+# Chaque port publié est remappé (15xxx-19xxx) pour que la pile de test tourne
+# À CÔTÉ de la pile de dev sur une même machine : 5026 (dev) vs 15026 (test),
+# 5299 vs 15299, Keycloak 8080 vs 18080, etc. Les communications internes
+# (web → api, api → db, backup → s3) restent sur les ports du réseau compose,
+# inchangés.
+services:
+  db:
+    ports: !override
+      - "15432:5432"
+  keycloak:
+    ports: !override
+      - "18080:8080"
+  jaeger:
+    ports: !override
+      - "17686:16686"
+      - "14317:4317"
+  api:
+    ports: !override
+      - "15299:8080"
+  node-exporter:
+    ports: !override
+      - "19100:9100"
+  prometheus:
+    ports: !override
+      - "19090:9090"
+  alertmanager:
+    ports: !override
+      - "19093:9093"
+  mailpit:
+    ports: !override
+      - "18025:8025"
+      - "18125:1025"
+  web:
+    ports: !override
+      - "15026:8080"
+  s3:
+    ports: !override
+      - "19000:9000"
+      - "18888:8888"

@@ -1,0 +1,7 @@
+# sshd du serveur de TEST (docs/40) : clé publique uniquement, utilisateur dédié.
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+PermitRootLogin no
+AllowUsers deploy
+Port 22
