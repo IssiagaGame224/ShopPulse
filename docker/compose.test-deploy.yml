@@ -2,36 +2,25 @@
 # le projet « shoppulse-test » (serveur de test), jamais sur la pile de dev.
 #
 #   docker compose -p shoppulse-test -f docker-compose.yml \
-#     -f docker/compose.images-override.yml -f docker/compose.test-deploy.yml up -d
+#     -f docker/compose.images-override.yml -f docker/compose.test-deploy.yml \
+#     up -d db api web mailpit
 #
-# Chaque port publié est remappé (15xxx-19xxx) pour que la pile de test tourne
-# À CÔTÉ de la pile de dev sur une même machine : 5026 (dev) vs 15026 (test),
-# 5299 vs 15299, Keycloak 8080 vs 18080, etc. Les communications internes
-# (web → api, api → db, backup → s3) restent sur les ports du réseau compose,
-# inchangés.
+# Deux rôles :
+# 1. Remapper les ports publiés de la pile déployée (15xxx) pour qu'elle coexiste
+#    avec la pile de dev sur une même machine.
+# 2. Limiter le déploiement de test aux services SANS bind mount fichier
+#    (db, api, web, mailpit) — voir docs/40 : le serveur de test pilote le démon
+#    de l'hôte via son socket, donc les chemins de bind mounts se résolvent
+#    côté hôte et non dans le conteneur SSH. Une VRAIE cible possède son
+#    propre filesystem : la pile complète s'y déploie telle quelle (mêmes
+#    commandes, sans liste de services).
 services:
   db:
     ports: !override
       - "15432:5432"
-  keycloak:
-    ports: !override
-      - "18080:8080"
-  jaeger:
-    ports: !override
-      - "17686:16686"
-      - "14317:4317"
   api:
     ports: !override
       - "15299:8080"
-  node-exporter:
-    ports: !override
-      - "19100:9100"
-  prometheus:
-    ports: !override
-      - "19090:9090"
-  alertmanager:
-    ports: !override
-      - "19093:9093"
   mailpit:
     ports: !override
       - "18025:8025"
@@ -39,7 +28,3 @@ services:
   web:
     ports: !override
       - "15026:8080"
-  s3:
-    ports: !override
-      - "19000:9000"
-      - "18888:8888"

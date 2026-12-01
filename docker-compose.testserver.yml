@@ -23,4 +23,10 @@ services:
       - "2222:22"
     volumes:
       - //var/run/docker.sock:/var/run/docker.sock
-      - ./docker/testserver/authorized_keys:/home/deploy/.ssh/authorized_keys:ro
+      - ./docker/testserver/authorized_keys:/keys/authorized_keys:ro
+      # PIÈGE CLÉ (docs/40) : avec un socket monté, les bind mounts se résolvent
+      # CÔTÉ DÉMON, jamais dans ce conteneur. /srv/shoppulse doit donc ÊTRE un
+      # répertoire de l'hôte : on monte le dépôt de déploiement local, et la
+      # commande « tar -x -C /srv/shoppulse » écrit exactement là où le démon
+      # ira chercher les ./docker/… des services.
+      - ./deploy-test-server:/srv/shoppulse

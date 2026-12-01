@@ -139,14 +139,16 @@ Accept-Language mais la locale vit dans le préfixe (/fr /en /ar → PathBase) �
 chemins (fiche + panier en /en et /ar, RTL) ; Limite : messages d'erreur API
 et tunnel de commande non couverts — `docs/39`), **déploiement vers un
 serveur de test** (chaîne CD bouclée : serveur SSH simulé `docker/testserver`
-(sshd + docker-cli + compose, pilote le Docker de l'hôte via socket, clé
-publique jetable gitignored) ; déploiement = `git archive` du commit →
+(sshd + docker-cli + compose via apk, pilote le Docker de l'hôte via socket,
+clé publique jetable gitignored) ; déploiement = `git archive` du commit →
 `/srv/shoppulse` → `compose pull` GHCR anonyme → `up -d` projet
-`shoppulse-test` avec `docker/compose.test-deploy.yml` (tous les ports remappés
-15xxx-19xxx pour coexister avec la pile de dev) → sonde de fumée ; workflow
-`deploy-test.yml` en workflow_dispatch (cible locale hors CI) rejouant la
-procédure locale prouvée ; preuve : deux piles actives côte à côte, boutique
-test servie sur :15026 — `docs/40`).
+`shoppulse-test` avec `docker/compose.test-deploy.yml` (ports remappés 15xxx,
+coexistence avec la pile de dev) → sonde de fumée ; services sans bind mount
+uniquement sur la cible simulée (binds résolus côté démon — une vraie cible
+déploie tout) ; workflow `deploy-test.yml` en workflow_dispatch (cible locale
+hors CI) rejouant la procédure locale prouvée ; preuve : deux piles actives
+côte à côte, boutique test servie sur :15026 depuis l'image GHCR —
+`docs/40`).
 
 Évolutions possibles (non faites) :
 backend de traces persistant, i18n du tunnel de

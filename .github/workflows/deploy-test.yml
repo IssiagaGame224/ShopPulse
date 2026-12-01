@@ -7,7 +7,9 @@
 # (DEPLOY_TEST_SSH_KEY — renommer selon la cible).
 #
 # Étapes : envoi de la révision (git archive du commit) → pull des images GHCR
-# → redémarrage de la pile sous le projet « shoppulse-test » → sonde de fumée.
+# (--ignore-pull-failures : une registry tierce en peine ne bloque pas le
+# redeploy) → redémarrage des services de test (sans bind mount, docs/40) →
+# sonde de fumée.
 name: CD — déploiement de test
 
 on:
@@ -33,6 +35,10 @@ on:
         description: "Port publié de la boutique de test (surcharge compose)"
         required: true
         default: "15026"
+      services:
+        description: "Services déployés (sans bind mount fichier — voir docs/40)"
+        required: true
+        default: "db api web mailpit"
 
 jobs:
   deploy:
@@ -67,12 +73,12 @@ jobs:
                -f docker-compose.yml \
                -f docker/compose.images-override.yml \
                -f docker/compose.test-deploy.yml \
-               pull && \
+               pull --ignore-pull-failures ${{ inputs.services }} && \
              docker compose -p shoppulse-test \
                -f docker-compose.yml \
                -f docker/compose.images-override.yml \
                -f docker/compose.test-deploy.yml \
-               up -d --remove-orphans'
+               up -d --remove-orphans ${{ inputs.services }}'
 
       - name: Sonde de fumée — la boutique de test répond
         run: |

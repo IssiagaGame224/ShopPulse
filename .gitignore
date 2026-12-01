@@ -28,3 +28,4 @@ bin-local/
 docker/testserver/authorized_keys
 docker/testserver/id_deploytest
 docker/testserver/id_deploytest.pub
+deploy-test-server/
