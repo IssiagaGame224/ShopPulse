@@ -1,0 +1,32 @@
+# Serveur de TEST pour la CD de déploiement (chapitre docs/40).
+# NE FAIT PAS partie de la pile applicative : c'est la cible SSH simulée
+# (sshd + client Docker contre le socket de l'hôte). Démarrage :
+#
+#   ssh-keygen -t ed25519 -f docker/testserver/id_deploytest -N "" -C deploytest
+#   cp docker/testserver/id_deploytest.pub docker/testserver/authorized_keys
+#   docker compose -f docker-compose.testserver.yml up -d --build
+#
+# Déploiement de test (rejoue à l'identique le workflow deploy-test.yml) :
+#   ssh -i docker/testserver/id_deploytest -p 2222 deploy@localhost "docker version"
+#   git archive HEAD docker-compose.yml docker/ | ssh -i … -p 2222 deploy@localhost \
+#     'mkdir -p /srv/shoppulse && tar -x -C /srv/shoppulse'
+#   ssh -i … -p 2222 deploy@localhost 'cd /srv/shoppulse && \
+#     docker compose -p shoppulse-test -f docker-compose.yml \
+#       -f docker/compose.images-override.yml -f docker/compose.test-deploy.yml \
+#       pull && docker compose -p shoppulse-test … up -d --remove-orphans'
+#   curl http://localhost:15026/fr    # la boutique de test répond
+services:
+  deploy-test:
+    build: docker/testserver
+    container_name: shoppulse-deploy-test
+    ports:
+      - "2222:22"
+    volumes:
+      - //var/run/docker.sock:/var/run/docker.sock
+      - ./docker/testserver/authorized_keys:/keys/authorized_keys:ro
+      # PIÈGE CLÉ (docs/40) : avec un socket monté, les bind mounts se résolvent
+      # CÔTÉ DÉMON, jamais dans ce conteneur. /srv/shoppulse doit donc ÊTRE un
+      # répertoire de l'hôte : on monte le dépôt de déploiement local, et la
+      # commande « tar -x -C /srv/shoppulse » écrit exactement là où le démon
+      # ira chercher les ./docker/… des services.
+      - ./deploy-test-server:/srv/shoppulse

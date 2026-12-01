@@ -137,13 +137,24 @@ Accept-Language mais la locale vit dans le préfixe (/fr /en /ar → PathBase) �
 `SetVaryByValue` compile sur SDK local 10.0.102 mais pas sur la CI : compiler
 à deux contre des SDK patchés différents) ; A11y étendu de 6 à 10
 chemins (fiche + panier en /en et /ar, RTL) ; Limite : messages d'erreur API
-et tunnel de commande non couverts — `docs/39`).
+et tunnel de commande non couverts — `docs/39`), **déploiement vers un
+serveur de test** (chaîne CD bouclée : serveur SSH simulé `docker/testserver`
+(sshd + docker-cli + compose via apk, pilote le Docker de l'hôte via socket,
+clé publique jetable gitignored) ; déploiement = `git archive` du commit →
+`/srv/shoppulse` → `compose pull` GHCR anonyme → `up -d` projet
+`shoppulse-test` avec `docker/compose.test-deploy.yml` (ports remappés 15xxx,
+coexistence avec la pile de dev) → sonde de fumée ; services sans bind mount
+uniquement sur la cible simulée (binds résolus côté démon — une vraie cible
+déploie tout) ; workflow `deploy-test.yml` en workflow_dispatch (cible locale
+hors CI) rejouant la procédure locale prouvée ; preuve : deux piles actives
+côte à côte, boutique test servie sur :15026 depuis l'image GHCR —
+`docs/40`).
 
 Évolutions possibles (non faites) :
 backend de traces persistant, i18n du tunnel de
 commande, i18n des messages d'erreur de l'API, cumul de codes promo,
-déploiement automatique vers un serveur, copie externe sur un hôte
-réellement distant (changer `MC_HOST_backup`).
+déploiement déclenché par push sur `main` (après une première cible réelle),
+copie externe sur un hôte réellement distant (changer `MC_HOST_backup`).
 
 ## 2. Structure du dépôt
 
@@ -194,7 +205,7 @@ tests/
                                  # Screenshots (à lancer via --filter Screenshots)
   ShopPulse.A11y/                # axe-core WCAG 2.2 AA : 6 chemins couvrant
                                  # fr/en/ar (RTL inclus)
-docs/                    # Chapitres 00 à 39 (un par étape), adr/, manuscrit/, images/
+docs/                    # Chapitres 00 à 40 (un par étape), adr/, manuscrit/, images/
 Livre/                   # Chapitres illustrés du livre + PDF final
 docker/keycloak/         # realm-shoppulse.json importé au démarrage
 docker/postgres/         # backup.sh (sauvegardes périodiques, service « backup »)
@@ -416,6 +427,10 @@ Adopté après coup (le projet a historiquement été développé sur `main`) :
   se termine avec succès sur `main` (`workflow_run`) ; images
   `ghcr.io/<owner>/shoppulse-{api,web}` taguées SHA + `latest` ; un lancement
   manuel (`workflow_dispatch`) est possible.
+- **CD de déploiement** (`.github/workflows/deploy-test.yml`, docs/40) :
+  envoie la révision (`git archive`) vers un serveur SSH, `compose pull` GHCR
+  et redémarre la pile de test ; déclenchement manuel, secret
+  `DEPLOY_TEST_SSH_KEY`.
 
 ## 10. Points de vigilance pour un agent
 

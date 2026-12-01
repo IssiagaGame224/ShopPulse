@@ -1,0 +1,92 @@
+# CD de TEST vers le serveur de déploiement simulé (chapitre docs/40).
+#
+# Déclenchement MANUEL (workflow_dispatch) : la cible de test est un conteneur
+# LOCAL (inaccessible aux runners GitHub) — ce workflow rejoue, étape pour étape,
+# la procédure vérifiée localement dans docs/40. Pour un vrai serveur : même
+# workflow, host/port/user en entrées et la clé SSH du serveur en secret
+# (DEPLOY_TEST_SSH_KEY — renommer selon la cible).
+#
+# Étapes : envoi de la révision (git archive du commit) → pull des images GHCR
+# (--ignore-pull-failures : une registry tierce en peine ne bloque pas le
+# redeploy) → redémarrage des services de test (sans bind mount, docs/40) →
+# sonde de fumée.
+name: CD — déploiement de test
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Révision déployée (branche ou SHA validé par la CI)"
+        required: true
+        default: main
+      host:
+        description: "Hôte SSH de la cible"
+        required: true
+        default: localhost
+      port:
+        description: "Port SSH de la cible"
+        required: true
+        default: "2222"
+      user:
+        description: "Utilisateur SSH (docker sans sudo : socket monté)"
+        required: true
+        default: deploy
+      web_port:
+        description: "Port publié de la boutique de test (surcharge compose)"
+        required: true
+        default: "15026"
+      services:
+        description: "Services déployés (sans bind mount fichier — voir docs/40)"
+        required: true
+        default: "db api web mailpit"
+
+jobs:
+  deploy:
+    name: Déployer la révision ${{ inputs.ref }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Clé SSH + empreinte de l'hôte
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s' '${{ secrets.DEPLOY_TEST_SSH_KEY }}' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${{ inputs.port }}" "${{ inputs.host }}" >> ~/.ssh/known_hosts
+
+      - name: Envoi de la révision (compose + configs, tels quels du commit)
+        run: |
+          git archive HEAD docker-compose.yml docker/ | \
+            ssh -i ~/.ssh/deploy_key -p "${{ inputs.port }}" \
+                "${{ inputs.user }}@${{ inputs.host }}" \
+              'mkdir -p /srv/shoppulse && tar -x -C /srv/shoppulse'
+
+      - name: Pull GHCR + redémarrage de la pile de test
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${{ inputs.port }}" \
+              "${{ inputs.user }}@${{ inputs.host }}" \
+            'cd /srv/shoppulse && \
+             docker compose -p shoppulse-test \
+               -f docker-compose.yml \
+               -f docker/compose.images-override.yml \
+               -f docker/compose.test-deploy.yml \
+               pull --ignore-pull-failures ${{ inputs.services }} && \
+             docker compose -p shoppulse-test \
+               -f docker-compose.yml \
+               -f docker/compose.images-override.yml \
+               -f docker/compose.test-deploy.yml \
+               up -d --remove-orphans ${{ inputs.services }}'
+
+      - name: Sonde de fumée — la boutique de test répond
+        run: |
+          for i in $(seq 1 36); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' \
+              "http://${{ inputs.host }}:${{ inputs.web_port }}/fr" || true)
+            [ "$code" = "200" ] && exit 0
+            sleep 5
+          done
+          echo "La pile de test ne répond pas à temps."
+          exit 1

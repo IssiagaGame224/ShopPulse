@@ -1,0 +1,30 @@
+# Surcharge de déploiement de TEST (chapitre docs/40) — utilisée UNIQUEMENT avec
+# le projet « shoppulse-test » (serveur de test), jamais sur la pile de dev.
+#
+#   docker compose -p shoppulse-test -f docker-compose.yml \
+#     -f docker/compose.images-override.yml -f docker/compose.test-deploy.yml \
+#     up -d db api web mailpit
+#
+# Deux rôles :
+# 1. Remapper les ports publiés de la pile déployée (15xxx) pour qu'elle coexiste
+#    avec la pile de dev sur une même machine.
+# 2. Limiter le déploiement de test aux services SANS bind mount fichier
+#    (db, api, web, mailpit) — voir docs/40 : le serveur de test pilote le démon
+#    de l'hôte via son socket, donc les chemins de bind mounts se résolvent
+#    côté hôte et non dans le conteneur SSH. Une VRAIE cible possède son
+#    propre filesystem : la pile complète s'y déploie telle quelle (mêmes
+#    commandes, sans liste de services).
+services:
+  db:
+    ports: !override
+      - "15432:5432"
+  api:
+    ports: !override
+      - "15299:8080"
+  mailpit:
+    ports: !override
+      - "18025:8025"
+      - "18125:1025"
+  web:
+    ports: !override
+      - "15026:8080"
