@@ -479,7 +479,16 @@ Adopté après coup (le projet a historiquement été développé sur `main`) :
     verrouillé par d'anciens processus Windows (d'où les dossiers `bin-local/`
     présents dans le dépôt — artefacts de build, ne pas les modifier) ;
   - Docker `--build` peut servir un vieux CSS en cache — vérifier dans le
-    conteneur, rebuild `--no-cache` si besoin (docs/33).
+    conteneur, rebuild `--no-cache` si besoin (docs/33) ;
+  - **`dotnet run` qui timeoute sur `localhost:5432`** (« Timeout during
+    connection attempt » Npgsql) alors que les conteneurs sont sains : un
+    relais **`wslrelay.exe` gelé** s'est accroché à `127.0.0.1:5432` (bind plus
+    spécifique que le `0.0.0.0` de `com.docker.backend` — il gagne pour
+    localhost). Il accepte le TCP mais ne transmet plus rien : un simple
+    `connect()` réussit, seul un échange de données échoue (tester avec un
+    vrai paquet, pas un simple connect). Remède : `wsl --shutdown` puis
+    relancer Docker Desktop et `docker compose up -d` — même famille que
+    l'incident des ports 5026/5299 (`compose.ports-override.yml`, docs/24).
 - Les deux PDF à la racine ne sont pas tous indexables : le cours est
   extractible par `pdftotext` ; le diaporama « Architecture Universelle » est
   composé d'images (le visualiser page par page).
