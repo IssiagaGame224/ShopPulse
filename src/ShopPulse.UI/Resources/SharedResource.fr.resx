@@ -374,4 +374,54 @@
   <data name="ColStockManager" xml:space="preserve"><value>Admin</value></data>
   <data name="UserNotFound" xml:space="preserve"><value>Aucun compte trouvé.</value></data>
   <data name="SaveFailed" xml:space="preserve"><value>La modification a échoué.</value></data>
+  <!-- Tunnel de commande (docs/42) -->
+  <data name="CheckoutTitle" xml:space="preserve"><value>Commande</value></data>
+  <data name="StepCart" xml:space="preserve"><value>Panier</value></data>
+  <data name="StepShipping" xml:space="preserve"><value>Livraison</value></data>
+  <data name="StepPayment" xml:space="preserve"><value>Paiement</value></data>
+  <data name="StepsLabel" xml:space="preserve"><value>Étapes de commande</value></data>
+  <data name="OrderConfirmed" xml:space="preserve"><value>Commande confirmée. Merci !</value></data>
+  <data name="CheckoutRefLabel" xml:space="preserve"><value>Référence :</value></data>
+  <data name="CheckoutTotalSuffix" xml:space="preserve"><value>— total {0} {1}.</value></data>
+  <data name="CheckoutEmailSent" xml:space="preserve"><value>Un email de confirmation vient d'être envoyé à {0}.</value></data>
+  <data name="TrackOrders" xml:space="preserve"><value>Suivre mes commandes</value></data>
+  <data name="WhatsAppQuestion" xml:space="preserve"><value>Une question sur cette commande ? Écrivez-nous sur WhatsApp</value></data>
+  <data name="ShippingInfoTitle" xml:space="preserve"><value>Informations de livraison</value></data>
+  <data name="OrderFailedFallback" xml:space="preserve"><value>La commande a échoué.</value></data>
+  <data name="RetryAction" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="PaymentAmountNote" xml:space="preserve"><value>{0} article(s) — le montant exact est calculé côté serveur.</value></data>
+  <data name="BackAction" xml:space="preserve"><value>Retour</value></data>
+  <data name="Placing" xml:space="preserve"><value>Commande en cours…</value></data>
+  <data name="PayAction" xml:space="preserve"><value>Payer</value></data>
+  <data name="DemoModeHint" xml:space="preserve"><value>Mode démo — aucune clé Stripe configurée : le paiement est simulé côté serveur.</value></data>
+  <data name="TotalToPay" xml:space="preserve"><value>Total à payer :</value></data>
+  <data name="FakePaying" xml:space="preserve"><value>Paiement en cours…</value></data>
+  <data name="FakePayAction" xml:space="preserve"><value>Simuler le paiement (démo)</value></data>
+  <data name="ConfirmPaymentAction" xml:space="preserve"><value>Confirmer le paiement</value></data>
+  <data name="CartReviewText" xml:space="preserve"><value>{0} article(s) dans votre panier — vérifiez le récapitulatif avant de continuer.</value></data>
+  <data name="CheckoutNext" xml:space="preserve"><value>Suivant</value></data>
+  <data name="OrderSummaryTitle" xml:space="preserve"><value>Votre commande</value></data>
+  <data name="DiscountPlain" xml:space="preserve"><value>Remise</value></data>
+  <data name="CheckoutSecure" xml:space="preserve"><value>Prix recalculés côté serveur — paiement sécurisé.</value></data>
+  <data name="PaymentSessionFailed" xml:space="preserve"><value>Impossible d'ouvrir la session de paiement. Réessayez.</value></data>
+  <data name="PaymentConfirming" xml:space="preserve"><value>Paiement en cours de confirmation — retrouvez votre commande dans « Mes commandes ».</value></data>
+  <data name="FakeConfirmFailed" xml:space="preserve"><value>La confirmation simulée a échoué.</value></data>
+  <data name="WhatsAppOrderMessage" xml:space="preserve"><value>Bonjour ShopPulse, je vous contacte au sujet de ma commande n° {0} d'un montant de {1} {2}. Merci de me tenir informé de son avancement.</value></data>
+  <data name="FullNameLabel" xml:space="preserve"><value>Nom complet</value></data>
+  <data name="EmailLabel" xml:space="preserve"><value>E-mail</value></data>
+  <data name="AddressLabel" xml:space="preserve"><value>Adresse</value></data>
+  <data name="PostalCodeLabel" xml:space="preserve"><value>Code postal</value></data>
+  <data name="ContinueAction" xml:space="preserve"><value>Continuer</value></data>
+  <data name="UnsavedChanges" xml:space="preserve"><value>Modifications non enregistrées</value></data>
+  <data name="ValidationNameRequired" xml:space="preserve"><value>Le nom est obligatoire.</value></data>
+  <data name="ValidationEmailRequired" xml:space="preserve"><value>L'email est obligatoire.</value></data>
+  <data name="ValidationEmailInvalid" xml:space="preserve"><value>L'email est invalide.</value></data>
+  <data name="ValidationAddressRequired" xml:space="preserve"><value>L'adresse est obligatoire (5 caractères minimum).</value></data>
+  <data name="ValidationPostalRequired" xml:space="preserve"><value>Le code postal est obligatoire.</value></data>
+  <data name="ValidationPostalFormat" xml:space="preserve"><value>Code postal à 5 chiffres.</value></data>
+  <!-- Profil (docs/42) -->
+  <data name="ProfileTitle" xml:space="preserve"><value>Modifier mon profil</value></data>
+  <data name="ProfileEmailNote" xml:space="preserve"><value>Changer l'email impose une nouvelle vérification avant la prochaine connexion.</value></data>
+  <data name="ProfileSaved" xml:space="preserve"><value>Profil enregistré. Si l'email a changé, il doit être revérifié — consultez vos emails.</value></data>
+  <data name="ForgotPasswordLink" xml:space="preserve"><value>Mot de passe oublié ?</value></data>
 </root>

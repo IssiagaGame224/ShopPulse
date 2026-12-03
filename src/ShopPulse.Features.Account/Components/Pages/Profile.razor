@@ -1,0 +1,84 @@
+@page "/account/profile"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@using Microsoft.Extensions.Localization
+@using ShopPulse.UI.Resources
+@inject AuthenticationStateProvider AuthProvider
+@inject IAccountRegistrationService Accounts
+@inject IStringLocalizer<SharedResource> L
+
+<PageTitle>@L["ProfileTitle"] — ShopPulse</PageTitle>
+<h1>@L["ProfileTitle"]</h1>
+
+@if (_saved)
+{
+       <p role="status" class="register-success">@L["ProfileSaved"]</p>
+       <p><a href="/account">@L["AccountTitle"]</a></p>
+}
+else
+{
+       <form class="register-form" @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+              <label for="pf-firstname">@L["RegisterFirstName"]</label>
+              <input id="pf-firstname" type="text" @bind="_firstName" maxlength="100" autocomplete="given-name" />
+
+              <label for="pf-lastname">@L["RegisterLastName"]</label>
+              <input id="pf-lastname" type="text" @bind="_lastName" maxlength="100" autocomplete="family-name" />
+
+              <label for="pf-email">@L["RegisterEmail"]</label>
+              <input id="pf-email" type="email" @bind="_email" maxlength="254" autocomplete="email"
+                     aria-describedby="pf-email-note" />
+              <p id="pf-email-note" class="field-hint">@L["ProfileEmailNote"]</p>
+
+              @if (_error is not null)
+              {
+                     <p role="alert" class="promo-error">@_error</p>
+              }
+              <button type="submit" class="sp-btn sp-btn--primary" disabled="@_saving">
+                     @(_saving ? L["Saving"] : L["SaveAction"])
+              </button>
+       </form>
+}
+
+@code {
+       private string _firstName = "";
+       private string _lastName = "";
+       private string _email = "";
+       private bool _saving;
+       private bool _saved;
+       private string? _error;
+
+       protected override async Task OnInitializedAsync()
+       {
+              // Pré-remplissage depuis les claims du cookie de session (émis par Keycloak).
+              var auth = await AuthProvider.GetAuthenticationStateAsync();
+              _firstName = auth.User.FindFirst("given_name")?.Value ?? "";
+              _lastName = auth.User.FindFirst("family_name")?.Value ?? "";
+              _email = auth.User.FindFirst("email")?.Value ?? "";
+       }
+
+       private async Task SubmitAsync()
+       {
+              if (_saving) return;
+              _error = null;
+              _saving = true;
+              try
+              {
+                     switch (await Accounts.UpdateProfileAsync(_firstName.Trim(), _lastName.Trim(), _email.Trim()))
+                     {
+                            case ProfileResult.Ok:
+                                   _saved = true;
+                                   break;
+                            case ProfileResult.Invalid invalid:
+                                   _error = invalid.Message;   // message serveur — Limite : non localisé
+                                   break;
+                            case ProfileResult.Failed failed:
+                                   _error = failed.Message;
+                                   break;
+                     }
+              }
+              finally
+              {
+                     _saving = false;
+              }
+       }
+}

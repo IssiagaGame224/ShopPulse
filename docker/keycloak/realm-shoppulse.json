@@ -121,5 +121,6 @@
     "fromDisplayName": "ShopPulse",
     "starttls": "false",
     "auth": ""
-  }
+  },
+  "resetPasswordAllowed": true
 }

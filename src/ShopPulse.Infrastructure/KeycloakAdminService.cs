@@ -57,6 +57,38 @@ public sealed class KeycloakAdminService(IHttpClientFactory factory, IConfigurat
               return (id, null);
        }
 
+       /// <summary>Met à jour le profil (prénom, nom, email). Si l'email change :
+       /// emailVerified repasse à faux, VERIFY_EMAIL redevient une action requise
+       /// (login refusé jusqu'à vérification) et un nouvel email part immédiatement.
+       /// (id, emailChanged, null) ou (null, false, message d'erreur).</summary>
+       public async Task<(string? Id, bool EmailChanged, string? Error)> UpdateProfileAsync(
+              string userId, string firstName, string lastName, string email, CancellationToken ct)
+       {
+              var current = await (await AdminAsync(ct)).GetFromJsonAsync<KcUser>(
+                     $"{BaseUrl}/admin/realms/{Realm}/users/{userId}", ct);
+              if (current is null) return (null, false, "keycloak-404");
+
+              var emailChanged = !string.Equals(current.Email, email, StringComparison.OrdinalIgnoreCase);
+              if (emailChanged && await FindByAsync("email", email, ct) is not null)
+                     return (null, false, "email");
+
+              // Mise à jour partielle : les champs absents sont conservés par Keycloak.
+              var payload = new { firstName, lastName, email };
+              var response = await (await AdminAsync(ct)).PutAsJsonAsync(
+                     $"{BaseUrl}/admin/realms/{Realm}/users/{userId}", payload, ct);
+              if (!response.IsSuccessStatusCode) return (null, false, $"keycloak-{(int)response.StatusCode}");
+
+              if (emailChanged)
+              {
+                     await (await AdminAsync(ct)).PutAsJsonAsync(
+                            $"{BaseUrl}/admin/realms/{Realm}/users/{userId}",
+                            new { emailVerified = false, requiredActions = new[] { "VERIFY_EMAIL" } }, ct);
+                     await (await AdminAsync(ct)).PutAsync(
+                            $"{BaseUrl}/admin/realms/{Realm}/users/{userId}/send-verify-email", null, ct);
+              }
+              return (userId, emailChanged, null);
+       }
+
        // ---- Gestion back-office ----
 
        public async Task<IReadOnlyList<AdminUserAccount>> ListUsersAsync(

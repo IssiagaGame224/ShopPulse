@@ -18,6 +18,7 @@
                      <dd>@context.User.FindFirst("email")?.Value</dd>
               </dl>
               <p><a href="/account/orders">@L["MyOrders"]</a></p>
+              <p><a href="/account/profile">@L["ProfileTitle"]</a></p>
               <form method="post" action="/logout">
                      <button type="submit">@L["Logout"]</button>
               </form>

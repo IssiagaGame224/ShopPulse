@@ -312,6 +312,38 @@ api.MapPost("/account/register", async (RegisterAccountRequest req, KeycloakAdmi
 .Produces(StatusCodes.Status409Conflict)
 .Produces(StatusCodes.Status502BadGateway);
 
+// Modification du profil (docs/42) : le client connecté met à jour prénom/nom/email
+// (le userId vient du JETON, jamais du corps). Un changement d'email repasse le
+// compte en non vérifié : nouvel email de vérification, login refusé entre-temps.
+api.MapPut("/account/profile", async (UpdateProfileRequest req, HttpContext ctx,
+       KeycloakAdminService users, CancellationToken ct) =>
+{
+       var userId = ctx.User.FindFirst("sub")?.Value;
+       if (userId is null) return (IResult)Results.Unauthorized();
+
+       var firstName = req.FirstName.Trim();
+       var lastName = req.LastName.Trim();
+       var email = req.Email.Trim();
+       if (firstName.Length is 0 or > 100 || lastName.Length is 0 or > 100)
+              return Results.BadRequest(new { error = "Le prénom et le nom sont obligatoires (100 caractères maximum)." });
+       if (!MailAddressOk(email))
+              return Results.BadRequest(new { error = "L'adresse email est invalide." });
+
+       var (_, emailChanged, error) = await users.UpdateProfileAsync(userId, firstName, lastName, email, ct);
+       return error switch
+       {
+              null => Results.Ok(new { emailChanged }),
+              "email" => Results.Conflict(new { error = "Cet email est déjà utilisé." }),
+              _ => Results.StatusCode(StatusCodes.Status502BadGateway),
+       };
+})
+.WithName("UpdateMyProfile")
+.RequireAuthorization()
+.Produces(StatusCodes.Status200OK)
+.Produces(StatusCodes.Status400BadRequest)
+.Produces(StatusCodes.Status409Conflict)
+.Produces(StatusCodes.Status502BadGateway);
+
 static bool MailAddressOk(string email)
 {
        try { _ = new System.Net.Mail.MailAddress(email); return true; }

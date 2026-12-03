@@ -381,4 +381,54 @@
   <data name="ColStockManager" xml:space="preserve"><value>مدير</value></data>
   <data name="UserNotFound" xml:space="preserve"><value>لا توجد حسابات.</value></data>
   <data name="SaveFailed" xml:space="preserve"><value>فشل التعديل.</value></data>
+  <!-- مسار الطلب (docs/42) -->
+  <data name="CheckoutTitle" xml:space="preserve"><value>إتمام الطلب</value></data>
+  <data name="StepCart" xml:space="preserve"><value>السلة</value></data>
+  <data name="StepShipping" xml:space="preserve"><value>الشحن</value></data>
+  <data name="StepPayment" xml:space="preserve"><value>الدفع</value></data>
+  <data name="StepsLabel" xml:space="preserve"><value>خطوات الطلب</value></data>
+  <data name="OrderConfirmed" xml:space="preserve"><value>تم تأكيد الطلب. شكرًا!</value></data>
+  <data name="CheckoutRefLabel" xml:space="preserve"><value>المرجع:</value></data>
+  <data name="CheckoutTotalSuffix" xml:space="preserve"><value>— الإجمالي {0} {1}.</value></data>
+  <data name="CheckoutEmailSent" xml:space="preserve"><value>تم إرسال بريد تأكيد إلى {0}.</value></data>
+  <data name="TrackOrders" xml:space="preserve"><value>تتبع طلباتي</value></data>
+  <data name="WhatsAppQuestion" xml:space="preserve"><value>سؤال عن هذا الطلب؟ راسلنا على واتساب</value></data>
+  <data name="ShippingInfoTitle" xml:space="preserve"><value>معلومات الشحن</value></data>
+  <data name="OrderFailedFallback" xml:space="preserve"><value>فشل الطلب.</value></data>
+  <data name="RetryAction" xml:space="preserve"><value>إعادة المحاولة</value></data>
+  <data name="PaymentAmountNote" xml:space="preserve"><value>{0} منتج(ات) — يُحسب المبلغ الدقيق على الخادم.</value></data>
+  <data name="BackAction" xml:space="preserve"><value>رجوع</value></data>
+  <data name="Placing" xml:space="preserve"><value>جارٍ إرسال الطلب…</value></data>
+  <data name="PayAction" xml:space="preserve"><value>الدفع</value></data>
+  <data name="DemoModeHint" xml:space="preserve"><value>الوضع التجريبي — لم يتم ضبط مفتاح Stripe: الدفع محاكى على الخادم.</value></data>
+  <data name="TotalToPay" xml:space="preserve"><value>الإجمالي الواجب دفعه:</value></data>
+  <data name="FakePaying" xml:space="preserve"><value>جارٍ الدفع…</value></data>
+  <data name="FakePayAction" xml:space="preserve"><value>محاكاة الدفع (تجريبي)</value></data>
+  <data name="ConfirmPaymentAction" xml:space="preserve"><value>تأكيد الدفع</value></data>
+  <data name="CartReviewText" xml:space="preserve"><value>{0} منتج(ات) في سلتك — تحقق من الملخص قبل المتابعة.</value></data>
+  <data name="CheckoutNext" xml:space="preserve"><value>التالي</value></data>
+  <data name="OrderSummaryTitle" xml:space="preserve"><value>طلبك</value></data>
+  <data name="DiscountPlain" xml:space="preserve"><value>التخفيض</value></data>
+  <data name="CheckoutSecure" xml:space="preserve"><value>الأسعار مُعاد حسابها على الخادم — دفع آمن.</value></data>
+  <data name="PaymentSessionFailed" xml:space="preserve"><value>تعذر فتح جلسة الدفع. حاول مرة أخرى.</value></data>
+  <data name="PaymentConfirming" xml:space="preserve"><value>جارٍ تأكيد الدفع — ستجد طلبك في «طلباتي».</value></data>
+  <data name="FakeConfirmFailed" xml:space="preserve"><value>فشل التأكيد المحاكى.</value></data>
+  <data name="WhatsAppOrderMessage" xml:space="preserve"><value>مرحبًا ShopPulse، أتواصل معكم بشأن طلبي رقم {0} بمبلغ {1} {2}. أرجو إبلاغي بمستجداته.</value></data>
+  <data name="FullNameLabel" xml:space="preserve"><value>الاسم الكامل</value></data>
+  <data name="EmailLabel" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="AddressLabel" xml:space="preserve"><value>العنوان</value></data>
+  <data name="PostalCodeLabel" xml:space="preserve"><value>الرمز البريدي</value></data>
+  <data name="ContinueAction" xml:space="preserve"><value>متابعة</value></data>
+  <data name="UnsavedChanges" xml:space="preserve"><value>تعديلات غير محفوظة</value></data>
+  <data name="ValidationNameRequired" xml:space="preserve"><value>الاسم إلزامي.</value></data>
+  <data name="ValidationEmailRequired" xml:space="preserve"><value>البريد الإلكتروني إلزامي.</value></data>
+  <data name="ValidationEmailInvalid" xml:space="preserve"><value>البريد الإلكتروني غير صالح.</value></data>
+  <data name="ValidationAddressRequired" xml:space="preserve"><value>العنوان إلزامي (5 أحرف على الأقل).</value></data>
+  <data name="ValidationPostalRequired" xml:space="preserve"><value>الرمز البريدي إلزامي.</value></data>
+  <data name="ValidationPostalFormat" xml:space="preserve"><value>رمز بريدي من 5 أرقام.</value></data>
+  <!-- الملف الشخصي (docs/42) -->
+  <data name="ProfileTitle" xml:space="preserve"><value>تعديل ملفي</value></data>
+  <data name="ProfileEmailNote" xml:space="preserve"><value>تغيير البريد الإلكتروني يتطلب تحققًا جديدًا قبل تسجيل الدخول القادم.</value></data>
+  <data name="ProfileSaved" xml:space="preserve"><value>تم حفظ الملف. إذا تغير البريد الإلكتروني فيجب التحقق منه مجددًا — راجع بريدك.</value></data>
+  <data name="ForgotPasswordLink" xml:space="preserve"><value>نسيت كلمة المرور؟</value></data>
 </root>

@@ -159,11 +159,19 @@ obligatoire depuis 26.8.2 (401 « Expected audience not available » sans ce
 scope — issue #54885), `view-realm` requis pour lire les rôles, profil
 SANS prénom/nom = « Account is not fully set up » (mystère de docs/36 enfin
 expliqué) ; tests : Api 22/22 + E2E navigateur avec email Mailpit —
-`docs/41`).
+`docs/41`), **mot de passe oublié + profil + i18n tunnel** (reset natif
+Keycloak : drapeau `resetPasswordAllowed` + lien depuis /register — jamais de
+formulaire maison ; `PUT /api/account/profile` — userId depuis le jeton,
+changement d'email = re-vérification obligatoire (login refusé, email
+renvoyé), piège testé : le PUT partiel ne désactive pas le compte ; tunnel de
+commande + formulaire de livraison localisés (~45 clés ×3 langues, fr
+identique pour les E2E, validation du formulaire passée en manuel localisé —
+les annotations Domain restent backstop) ; Api.Tests 23/23, E2E 13/13 —
+`docs/42`).
 
 Évolutions possibles (non faites) :
-backend de traces persistant, i18n du tunnel de
-commande, i18n des messages d'erreur de l'API, cumul de codes promo,
+backend de traces persistant, i18n des messages d'erreur de l'API, cumul de
+codes promo,
 déploiement déclenché par push sur `main` (après une première cible réelle),
 copie externe sur un hôte réellement distant (changer `MC_HOST_backup`).
 
@@ -216,7 +224,7 @@ tests/
                                  # Screenshots (à lancer via --filter Screenshots)
   ShopPulse.A11y/                # axe-core WCAG 2.2 AA : 6 chemins couvrant
                                  # fr/en/ar (RTL inclus)
-docs/                    # Chapitres 00 à 41 (un par étape), adr/, manuscrit/, images/
+docs/                    # Chapitres 00 à 42 (un par étape), adr/, manuscrit/, images/
 Livre/                   # Chapitres illustrés du livre + PDF final
 docker/keycloak/         # realm-shoppulse.json importé au démarrage
 docker/postgres/         # backup.sh (sauvegardes périodiques, service « backup »)
