@@ -1,9 +1,11 @@
 @page "/register"
 @rendermode InteractiveServer
+@using Microsoft.Extensions.Configuration
 @using Microsoft.Extensions.Localization
 @using ShopPulse.UI.Resources
 @inject IAccountRegistrationService Accounts
 @inject IStringLocalizer<SharedResource> L
+@inject IConfiguration Config
 
 <PageTitle>@L["RegisterTitle"] — ShopPulse</PageTitle>
 <h1>@L["RegisterTitle"]</h1>
@@ -43,9 +45,22 @@ else
               </button>
        </form>
        <p><a href="/login">@L["RegisterLoginLink"]</a></p>
+       <p><a href="@ResetUrl" rel="noopener">@L["ForgotPasswordLink"]</a></p>
 }
 
 @code {
+       /// <summary>URL publique du flux « mot de passe oublié » de Keycloak : l'émetteur
+       /// validé (URL navigateur, split-horizon docs/40) ou l'autorité en dev local.
+       /// Le flux complet (email + nouveau mot de passe) est natif Keycloak (docs/42).</summary>
+       private string ResetUrl
+       {
+              get
+              {
+                     var issuer = Config["Oidc:ValidIssuer"] ?? Config["Oidc:Authority"] ?? "";
+                     return $"{issuer}/login-actions/reset-credentials?client_id=shoppulse-web";
+              }
+       }
+
        private string _firstName = "";
        private string _lastName = "";
        private string _username = "";

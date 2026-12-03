@@ -40,6 +40,10 @@ public sealed record SetUserEnabledRequest(bool Enabled);
 /// <summary>Attribution/retrait du rôle stock-manager (back-office, docs/41).</summary>
 public sealed record SetStockManagerRequest(bool Granted);
 
+/// <summary>Modification du profil du client connecté (docs/42). Un changement
+/// d'email repasse le compte en « non vérifié » et déclenche un nouvel email.</summary>
+public sealed record UpdateProfileRequest(string FirstName, string LastName, string Email);
+
 /// <summary>Changement de statut d'une commande (back-office) : « Pending », « Paid »,
 /// « Shipped » ou « Cancelled » (chaîne pour garder Contracts sans dépendance Domain).</summary>
 public sealed record SetOrderStatusRequest(string Status);

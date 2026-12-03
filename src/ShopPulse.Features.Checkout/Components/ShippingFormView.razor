@@ -1,37 +1,58 @@
 @implements IDisposable
+@using Microsoft.Extensions.Localization
+@using ShopPulse.UI.Resources
+@inject IStringLocalizer<SharedResource> L
 
+@* Validation MANUELLE et localisée (docs/42) : les DataAnnotations du modèle Domain
+   restent en français (backstop serveur) — l'interface affiche des messages dans
+   la langue du tunnel. *@
 <EditForm EditContext="_ctx" OnValidSubmit="SubmitAsync" FormName="shipping" class="shipping-form">
-       <DataAnnotationsValidator />
-       <ValidationSummary />
-
        <div class="form-grid">
               <div class="form-field">
-                     <label for="fn">Nom complet</label>
-                     <InputText id="fn" @bind-Value="_model.FullName" autocomplete="name" />
-                     <ValidationMessage For="() => _model.FullName" />
+                     <label for="fn">@L["FullNameLabel"]</label>
+                     <InputText id="fn" @bind-Value="_model.FullName" autocomplete="name"
+                                aria-invalid="@(_errors.ContainsKey(nameof(_model.FullName)) ? "true" : "false")" />
+                     @if (_errors.TryGetValue(nameof(_model.FullName), out var e1))
+                     {
+                            <p role="alert" class="promo-error">@e1</p>
+                     }
               </div>
 
               <div class="form-field">
-                     <label for="em">E-mail</label>
-                     <InputText id="em" type="email" @bind-Value="_model.Email" autocomplete="email" />
-                     <ValidationMessage For="() => _model.Email" />
+                     <label for="em">@L["EmailLabel"]</label>
+                     <InputText id="em" type="email" @bind-Value="_model.Email" autocomplete="email"
+                                aria-invalid="@(_errors.ContainsKey(nameof(_model.Email)) ? "true" : "false")" />
+                     @if (_errors.TryGetValue(nameof(_model.Email), out var e2))
+                     {
+                            <p role="alert" class="promo-error">@e2</p>
+                     }
               </div>
 
               <div class="form-field form-field--wide">
-                     <label for="ad">Adresse</label>
-                     <InputText id="ad" @bind-Value="_model.Address" autocomplete="street-address" />
-                     <ValidationMessage For="() => _model.Address" />
+                     <label for="ad">@L["AddressLabel"]</label>
+                     <InputText id="ad" @bind-Value="_model.Address" autocomplete="street-address"
+                                aria-invalid="@(_errors.ContainsKey(nameof(_model.Address)) ? "true" : "false")" />
+                     @if (_errors.TryGetValue(nameof(_model.Address), out var e3))
+                     {
+                            <p role="alert" class="promo-error">@e3</p>
+                     }
               </div>
 
               <div class="form-field">
-                     <label for="pc">Code postal</label>
-                     <InputText id="pc" @bind-Value="_model.PostalCode" autocomplete="postal-code" />
-                     <ValidationMessage For="() => _model.PostalCode" />
+                     <label for="pc">@L["PostalCodeLabel"]</label>
+                     <InputText id="pc" @bind-Value="_model.PostalCode" autocomplete="postal-code"
+                                aria-invalid="@(_errors.ContainsKey(nameof(_model.PostalCode)) ? "true" : "false")" />
+                     @if (_errors.TryGetValue(nameof(_model.PostalCode), out var e4))
+                     {
+                            <p role="alert" class="promo-error">@e4</p>
+                     }
               </div>
        </div>
 
-       <button type="submit" class="sp-btn sp-btn--primary" disabled="@_submitting">@(_submitting ? "Envoi..." : "Continuer")</button>
-       @if (_ctx.IsModified()) { <small>Modifications non enregistrées</small> }
+       <button type="submit" class="sp-btn sp-btn--primary" disabled="@_submitting">
+              @(_submitting ? L["Publishing"] : L["ContinueAction"])
+       </button>
+       @if (_ctx.IsModified()) { <small>@L["UnsavedChanges"]</small> }
 </EditForm>
 
 @code {
@@ -39,6 +60,7 @@
 
        private readonly ShippingForm _model = new();
        private EditContext _ctx = default!;
+       private readonly Dictionary<string, string> _errors = new();
        private bool _submitting;
 
        protected override void OnInitialized()
@@ -48,10 +70,38 @@
        }
 
        private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
-              => Console.WriteLine($"Champ modifié : {e.FieldIdentifier.FieldName}");
+       {
+              // L'erreur d'un champ disparaît dès qu'on le corrige.
+              if (_errors.Remove(e.FieldIdentifier.FieldName)) StateHasChanged();
+       }
+
+       private bool Valider()
+       {
+              _errors.Clear();
+              if (string.IsNullOrWhiteSpace(_model.FullName))
+                     _errors[nameof(_model.FullName)] = L["ValidationNameRequired"];
+              if (string.IsNullOrWhiteSpace(_model.Email))
+                     _errors[nameof(_model.Email)] = L["ValidationEmailRequired"];
+              else if (!MailAddressOk(_model.Email))
+                     _errors[nameof(_model.Email)] = L["ValidationEmailInvalid"];
+              if (string.IsNullOrWhiteSpace(_model.Address) || _model.Address.Trim().Length < 5)
+                     _errors[nameof(_model.Address)] = L["ValidationAddressRequired"];
+              if (string.IsNullOrWhiteSpace(_model.PostalCode))
+                     _errors[nameof(_model.PostalCode)] = L["ValidationPostalRequired"];
+              else if (!System.Text.RegularExpressions.Regex.IsMatch(_model.PostalCode, @"^\d{5}$"))
+                     _errors[nameof(_model.PostalCode)] = L["ValidationPostalFormat"];
+              return _errors.Count == 0;
+       }
+
+       private static bool MailAddressOk(string email)
+       {
+              try { _ = new System.Net.Mail.MailAddress(email); return true; }
+              catch (FormatException) { return false; }
+       }
 
        private async Task SubmitAsync()
        {
+              if (!Valider()) { StateHasChanged(); return; }
               _submitting = true;
               try { await Submitted.InvokeAsync(_model); }
               finally { _submitting = false; }

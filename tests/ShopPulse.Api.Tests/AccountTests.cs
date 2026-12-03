@@ -181,4 +181,80 @@ public class AccountTests(ApiFactory factory)
               await http.SendAsync(Authed(HttpMethod.Put,
                      $"api/admin/users/{id}/enabled", adminToken, new { enabled = false }));
        }
+
+       [Fact]
+       public async Task Profil_modification_et_email_a_reverifier()
+       {
+              var http = Client();
+              var username = "profil-" + Guid.NewGuid().ToString("N")[..8];
+              const string password = "motdepasse123";
+              var email = $"{username}@example.fr";
+
+              // Compte créé + vérifié (comme AccountTests : la vérification elle-même
+              // est simulée par l'Admin API master — setup de test).
+              var response = await http.PostAsJsonAsync("api/account/register",
+                     new { username, email, password, firstName = "Profil", lastName = "Test" });
+              Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+              var adminToken = await TokenAsync("demo", "demo1234");
+              var list = await http.SendAsync(Authed(HttpMethod.Get,
+                     $"api/admin/users?search={username}", adminToken));
+              var id = (await list.Content.ReadFromJsonAsync<List<JsonElement>>())!
+                     .Single(a => a.GetProperty("username").GetString() == username)
+                     .GetProperty("id").GetString()!;
+              await VerifierEmailAsync(id);
+              var userToken = await TokenAsync(username, password);
+
+              // 1. Mise à jour des noms SEULS (même email) : pas de re-vérification,
+              //    et — critique — la mise à jour partielle ne désactive PAS le compte.
+              response = await http.SendAsync(Authed(HttpMethod.Put, "api/account/profile",
+                     userToken, new { firstName = "Nouveau", lastName = "Nom", email }));
+              Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+              var ok = await response.Content.ReadFromJsonAsync<JsonElement>();
+              Assert.False(ok.GetProperty("emailChanged").GetBoolean());
+              await TokenAsync(username, password);   // toujours authentifiable
+
+              list = await http.SendAsync(Authed(HttpMethod.Get,
+                     $"api/admin/users?search={username}", adminToken));
+              var apres = (await list.Content.ReadFromJsonAsync<List<JsonElement>>())!
+                     .Single(a => a.GetProperty("username").GetString() == username);
+              Assert.True(apres.GetProperty("enabled").GetBoolean());
+
+              // 2. Changement d'email : emailChanged=true, nouvel email de vérification,
+              //    et le grant est REFUSÉ jusqu'à la nouvelle vérification.
+              var newEmail = $"nouveau-{username}@example.fr";
+              response = await http.SendAsync(Authed(HttpMethod.Put, "api/account/profile",
+                     userToken, new { firstName = "Nouveau", lastName = "Nom", email = newEmail }));
+              Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+              Assert.True((await response.Content.ReadFromJsonAsync<JsonElement>())
+                     .GetProperty("emailChanged").GetBoolean());
+
+              using var mailpit = new HttpClient();
+              var dernier = await mailpit.GetFromJsonAsync<JsonElement>("http://localhost:8025/api/v1/message/latest");
+              Assert.Equal(newEmail, dernier.GetProperty("To").EnumerateArray().First()
+                     .GetProperty("Address").GetString());
+
+              using var denied = await new HttpClient().PostAsync(
+                     "http://localhost:8080/realms/shoppulse/protocol/openid-connect/token",
+                     new FormUrlEncodedContent(new Dictionary<string, string>
+                     {
+                            ["grant_type"] = "password", ["client_id"] = "shoppulse-web",
+                            ["client_secret"] = "dev-secret-shoppulse",
+                            ["username"] = username, ["password"] = password, ["scope"] = "openid",
+                     }));
+              Assert.Equal(HttpStatusCode.BadRequest, denied.StatusCode);
+
+              // 3. Conflit : email déjà pris par un autre compte.
+              response = await http.SendAsync(Authed(HttpMethod.Put, "api/account/profile",
+                     userToken, new { firstName = "Nouveau", lastName = "Nom", email = "client@shoppulse.local" }));
+              Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+
+              // 4. Validation : prénom vide refusé.
+              response = await http.SendAsync(Authed(HttpMethod.Put, "api/account/profile",
+                     userToken, new { firstName = " ", lastName = "Nom", email = newEmail }));
+              Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+              // 5. Hygiène : désactivation du compte de test.
+              await http.SendAsync(Authed(HttpMethod.Put,
+                     $"api/admin/users/{id}/enabled", adminToken, new { enabled = false }));
+       }
 }
