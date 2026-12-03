@@ -69,6 +69,9 @@ services:
       Oidc__Authority: http://keycloak:8080/realms/shoppulse
       Oidc__ValidIssuer: http://localhost:8080/realms/shoppulse
       Oidc__RequireHttpsMetadata: "false"
+      # Comptes (docs/41) : Admin API Keycloak par service account (dev uniquement).
+      KeycloakAdmin__ClientId: shoppulse-admin
+      KeycloakAdmin__ClientSecret: dev-secret-admin-shoppulse
       # Emails de confirmation capturés par Mailpit (UI : http://localhost:8025).
       Email__Smtp__Host: mailpit
       Email__Smtp__Port: "1025"

@@ -35,9 +35,9 @@ jobs:
       - name: Tests d'architecture (NetArchTest)
         run: dotnet test tests/ShopPulse.Architecture.Tests -c Release --no-build
 
-      - name: Keycloak (realm importé) pour les tests d'intégration
+      - name: Keycloak (realm importé) + Mailpit (emails de vérification, docs/41) pour les tests d'intégration
         run: |
-          docker compose up -d keycloak
+          docker compose up -d keycloak mailpit
           for i in $(seq 1 40); do
             code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/realms/shoppulse/.well-known/openid-configuration || true)
             [ "$code" = "200" ] && exit 0
